@@ -191,6 +191,17 @@ parent picks for each day (school, a visitor, a birthday) and how to switch the 
 put private events on a child's screen unless filtered by a parent anyway — so the parent's pictures *are* the
 filter. The provider adapter is on the roadmap, not built.
 
+**A button that opens it (December 2026).** The owner chose Fully Kiosk for the wall and asked for a button that
+switches to the calendar. Fully opens an app from a link that names it. Apolosign publishes no name, so HOMEBASE
+still invents none: a parent reads it off their own display, in Fully, and types it in. Until then there is no
+button, and the way by hand is shown either way.
+
+Fully offers two ways to do this, and the plain link was chosen over its JavaScript interface. The interface would
+tell the wall whether it is in Fully at all, but it needs the paid licence and, in Fully's own words, lets "any
+website" it shows read the display's files and change its settings. The price of the plain link is that nothing
+says whether it worked. So the wall looks for itself: if it is still in front three seconds later, it says that the
+calendar did not open. The button is open to anyone at the wall, because the display's calendar is too.
+
 ## 14. Photos: the display's screensaver first; our own slideshow second
 
 **Chosen.** The first choice is the display's own Google Photos screensaver. HOMEBASE's own slideshow shows

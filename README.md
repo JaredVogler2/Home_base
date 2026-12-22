@@ -110,4 +110,5 @@ minimum outcomes rather than a ceiling. Where the result departs from them, [`do
 says how and why. The companion [Training Academy](https://github.com/JaredVogler2/Training_Academy) is a separate
 project: HOMEBASE opens it, and the Academy brings the child home again, with what they played if a grown-up has
 said so in both places. The display's own
-calendar and Google Photos screen saver stay first-class: HOMEBASE assumes no undocumented device API.
+calendar and Google Photos screen saver stay first-class: HOMEBASE assumes no undocumented device API. In Fully
+Kiosk, a button on the house can open that calendar.

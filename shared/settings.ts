@@ -23,6 +23,19 @@ export const AI_DATA_CATEGORIES = [
 ] as const;
 export type AiDataCategory = (typeof AI_DATA_CATEGORIES)[number];
 
+/**
+ * The full name of a screen of an Android app, as Android writes it: the app, a slash, and the screen
+ * (`com.example.calendar/.Main`). Nothing else gets through, because it is put into a link that the display acts on.
+ */
+const ANDROID_APP = /^[a-z]\w*(\.[a-z]\w*)+\/\.?[a-z_][\w$]*(\.[a-z_][\w$]*)*$/i;
+const ANDROID_APP_MAX = 200;
+
+/** The app's full name in what a grown-up typed, or pasted with the link around it; null if there is none. */
+export function readAndroidApp(typed: string): string | null {
+  const name = (/component=([^;]*)/.exec(typed)?.[1] ?? typed).trim();
+  return name.length <= ANDROID_APP_MAX && ANDROID_APP.test(name) ? name : null;
+}
+
 const VoiceSchema = v.object({
   enabled: withDefault(v.boolean(), true),
   /** The browser's own name for a voice on the wall display; null takes the display's default. */
@@ -51,6 +64,14 @@ const WallSchema = v.object({
    * on the wall instead of a PIN. A press is not a lock; nothing that moves stars or changes settings is in it.
    */
   holdGate: withDefault(v.boolean(), true),
+  /**
+   * The display's own calendar app, by its full Android name. With it, the wall shows a button that opens that
+   * app, which works where the wall runs in Fully Kiosk; null shows no button.
+   */
+  calendarApp: withDefault(
+    v.nullable(v.pipe(v.string(), v.maxLength(ANDROID_APP_MAX), v.regex(ANDROID_APP))),
+    null,
+  ),
 });
 
 const QuestSchema = v.object({

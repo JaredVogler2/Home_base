@@ -102,6 +102,11 @@ HOMEBASE would be, and it keeps working if HOMEBASE is off. Use a *shared family
 medical appointments never appear on a wall. In HOMEBASE, *Family → Kinds of day* lets you put up to three
 pictures on a day for the children: school, a visitor, a birthday. That is all the children's calendar shows.
 
+If the wall runs in Fully Kiosk, the house can have a button that opens your real calendar. It is set up once, at
+the top of *Family → Kinds of day*: switch on one option in Fully, read the calendar app's name there, and type it
+in. To come back from the calendar, swipe up from the bottom edge and tap the Back arrow. Anyone at the wall can tap
+the button, and it shows whatever that app shows.
+
 For photos, the display's own screen saver with Google Photos is the first choice. HOMEBASE's own slideshow
 (*Family → Photos*) is there if you prefer: your phone shrinks each photo before sending it, which also removes
 where and when it was taken. *Hide the photos for now* is for when visitors come.

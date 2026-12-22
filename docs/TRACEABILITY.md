@@ -54,14 +54,14 @@ sentences (one row per separately testable promise), which is why there are more
 | 05 Bank | 28 | 25 | 3 | 0 | 0 | 0 | 0 | 0 | 0 |
 | 06 Routines | 21 | 16 | 4 | 0 | 0 | 0 | 0 | 1 | 0 |
 | 07 Academy | 20 | 15 | 4 | 0 | 0 | 1 | 0 | 0 | 0 |
-| 08 Calendar | 17 | 2 | 5 | 0 | 5 | 1 | 0 | 3 | 1 |
+| 08 Calendar | 17 | 3 | 4 | 0 | 6 | 1 | 0 | 3 | 0 |
 | 09 Memories | 20 | 9 | 4 | 0 | 4 | 0 | 0 | 3 | 0 |
 | 10 To buy | 34 | 22 | 6 | 1 | 2 | 0 | 0 | 2 | 1 |
 | 11 Parent studio, history | 26 | 20 | 6 | 0 | 0 | 0 | 0 | 0 | 0 |
 | 12 AI copilot | 29 | 17 | 2 | 3 | 0 | 1 | 1 | 5 | 0 |
 | 13 Deployment, device | 40 | 25 | 4 | 2 | 5 | 3 | 1 | 0 | 0 |
 | 14 Quality and release | 33 | 19 | 4 | 1 | 1 | 2 | 0 | 6 | 0 |
-| **Total** | **424** | **282** | **70** | **9** | **21** | **13** | **6** | **21** | **2** |
+| **Total** | **424** | **283** | **69** | **9** | **22** | **13** | **6** | **21** | **1** |
 
 ## What is not done
 
@@ -114,7 +114,7 @@ extras ribbon, the Academy import page and History.
 | R2 | Pre-readers first: a living illustrated home, not a spreadsheet | verified | `e2e/non-reader.spec.ts`: `select a profile, find chores, see the balance, enter the Academy, return home and request a reward using pictures alone` |
 | R3 | One modular Vercel project, shared database, two responsive modes | verified | `tests/shared/deploy-config.test.ts`: `sends the whole API to the one function and every other address to the app` (configuration only; no real deployment) |
 | R4 | Keep the Training Academy deployment separate | built, not tested here | Only navigation, with what stands after the `#`, and an import file join them (`src/wall/scenes/Academy.tsx`, `server/domain/academy.ts`) |
-| R5 | Native calendar and Google Photos as first-class device integrations; no undocumented native API | hardware-pending | No native calls in the code (inspected); DEVICE-CHECKLIST E1–E5, F1–F5 |
+| R5 | Native calendar and Google Photos as first-class device integrations; no undocumented native API | hardware-pending | Only Fully Kiosk's documented link (00.31); DEVICE-CHECKLIST E1–E5, F1–F5 |
 | R6 | Implement, test, document and commit each phase; record departures | verified | Inspected: 13 commits from foundation to docs (`git log`); `docs/DECISIONS.md` marks deviations |
 | R7 | Public repo: no family names/photos, credentials, private events, child records, exports, keys, device tokens | verified | Pattern search of tracked files for key/token formats found none; `.gitignore` covers `.data/`, `.env*`; demo is the made-up "Maple Street" family (`server/domain/seed.ts`) |
 | R8 | Real family data behind authentication in private storage | account-pending | Authentication and isolation verified (`identity.test.ts`, `isolation.test.ts`); no private deployment holds real data yet (13.1) |
@@ -153,7 +153,7 @@ extras ribbon, the Academy import page and History.
 | 00.28 | Offline-friendly | verified | `e2e/offline.spec.ts`: `a mission finished offline is kept, survives a reload, and is sent exactly once` |
 | 00.29 | Reversible changes | verified | `quest.test.ts`: `lets a child take back an “I did it” for a little while…`; `shopping.test.ts`: `ticks off, unticks, removes and brings back — every step undoable and on the record` |
 | 00.30 | Privacy-first | verified | `ai.test.ts`: `holds no name, e-mail, note, link, shop or place…`; `weather.test.ts`: `is the rounded position and nothing else…` |
-| 00.31 | Native calendar and Google Photos preferred, not invented APIs | verified | Inspected: no intents, deep links or photo APIs in the code; INTEGRATIONS rows 1–2 |
+| 00.31 | Native calendar and Google Photos preferred, not invented APIs | verified | Inspected: the one link that opens an app is Fully Kiosk's documented one, with a name a parent types in (`src/wall/familyCalendar.ts`); no photo APIs in the code; INTEGRATIONS |
 | 00.32 | Core modules: HOME, QUEST, BANK, ROUTINES, ACADEMY, CALENDAR, MEMORIES, TO BUY, PARENT STUDIO, HISTORY, AI | verified | `e2e/non-reader.spec.ts`: `every room has the same way home, and the photos go home at a touch`; `e2e/layouts.spec.ts` visits every parent page |
 | 00.33 | All usable with the LLM disabled | verified | AI is off by default (`ai.test.ts`: `is off by default: refused, and nothing leaves`); every other test runs with it off |
 
@@ -384,10 +384,10 @@ extras ribbon, the Academy import page and History.
 | 08.2 | Distinguish iCloud vs Outlook events; test the actual account | account-pending | Needs the parents' real accounts; DEVICE-CHECKLIST E2–E3 |
 | 08.3 | Do not assume Outlook write-back | verified | Inspected DEVICE-CHECKLIST E2 and PROVIDER-FACTS §1 (Outlook one-way) |
 | 08.4 | Verify current Apolosign documentation | verified | Inspected PROVIDER-FACTS §1 |
-| 08.5 | Animated calendar door with launch/switch instructions | built, not tested here | `src/wall/scenes/Calendar.tsx` (week of day pictures + how to reach Calendar Mode); room reached in `non-reader.spec.ts` |
-| 08.6 | Documented deep link if it exists; otherwise one clear manual switch; no fabricated intents | not possible | No intent or deep link is documented (PROVIDER-FACTS §1); manual route is DEVICE-CHECKLIST E4 |
+| 08.5 | Animated calendar door with launch/switch instructions | verified | `src/wall/scenes/Calendar.tsx` (week of day pictures, the button, and the way by hand); `family-calendar.spec.ts`: `a tap asks for that app; where nothing opens, the house stays and says so` |
+| 08.6 | Documented deep link if it exists; otherwise one clear manual switch; no fabricated intents | hardware-pending | Apolosign documents none (PROVIDER-FACTS §1). Fully Kiosk documents a link that opens an app by name (§4); the name is read off the family's own display, never guessed (DECISIONS §13). On the display: DEVICE-CHECKLIST E4–E4e |
 | 08.7 | Native Android companion only if justified | not built | Not justified or proposed; no document discusses it directly |
-| 08.8 | Test on the device; fallback in a browser-only demo | hardware-pending | Fallback text built (`Calendar.tsx`); device: E4 |
+| 08.8 | Test on the device; fallback in a browser-only demo | hardware-pending | Without a name there is no button and the way by hand is shown; where nothing opens, the wall says so (`familyCalendar.test.tsx`); device: E4–E4e |
 | 08.9 | Adult event visibility controls | built, not tested here | Children see only day pictures a parent sets (`calendar.setDay`, `CalendarDays.tsx`); no test |
 | 08.10 | Optional read-only glance adapter (CalDAV, Graph, Google) | not built | Documented: DECISIONS §13; INTEGRATIONS "Calendar glance" |
 | 08.11 | Optional writes with proven bidirectionality | not built | Optional; follows 08.10 |
@@ -552,7 +552,7 @@ extras ribbon, the Academy import page and History.
 | 13.19 | Browser first, then PWA or Fully Kiosk; free vs licence | hardware-pending | DEVICE-CHECKLIST D1–D3, D-a |
 | 13.20 | Startup URL, landscape, screen timeout, sleep, wake, quiet hours, crash recovery, guided return | hardware-pending | DEVICE-CHECKLIST C1–C6, D-b. What the page does by itself after a failure (ARCHITECTURE §4.1) is verified in a browser: `unattended.spec.ts`, `recovery.test.tsx`, `service-worker.test.ts` |
 | 13.21 | Native calendar/photos and kiosk coexist; settings never locked out | hardware-pending | DEVICE-CHECKLIST D-c |
-| 13.22 | No silent replacement of native home; no forced device admin | verified | Inspected: no kiosk or device-admin code; DEVICE-CHECKLIST D ("will not ask to be a device administrator") |
+| 13.22 | No silent replacement of native home; no forced device admin | verified | Inspected: no device-admin code, and Fully's JavaScript interface is not used; DEVICE-CHECKLIST D ("will not ask to be a device administrator") |
 | 13.23 | Installable manifest and icons | verified | `deploy-config.test.ts`: `can be installed: a start address, a standalone window, and icons that exist` |
 | 13.24 | Offline app shell, cached safe assets | verified | `e2e/offline.spec.ts`: `a reload with no signal at all still draws the house, with the mission still sent` (production build) |
 | 13.25 | IndexedDB outbox | verified | `store.test.ts` (01.12) |

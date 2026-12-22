@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { enter, openWall, resetDemo, settle } from './support/demo';
+import { enter, openWall, resetDemo, setCalendarApp, settle } from './support/demo';
 
 /**
  * Every screen shape: the house fits whatever screen it is on, with nothing cut off and nothing on top of
@@ -46,10 +46,14 @@ const PARENT_PAGES = [
 test.describe('layouts', () => {
   test.beforeAll(async () => {
     await resetDemo();
+    await setCalendarApp('com.example.calendar/.Main');
+  });
+  test.afterAll(async () => {
+    await resetDemo();
   });
 
   test(
-    'the wall home: six rooms, the boat, the attic window and the faces, all inside the screen and apart',
+    'the wall home: six rooms, the boat, the attic window, the calendar button and the faces, all inside the screen and apart',
     { tag: ['@w1080', '@w720', '@tall', '@phone'] },
     async ({ page, context }) => {
       await enter(context, 'wall');
@@ -65,6 +69,8 @@ test.describe('layouts', () => {
         'room-pantry',
         'room-academy',
         'room-grownups',
+        'family-calendar',
+        'say-again',
         'face-June',
         'face-Milo',
         'face-Bea',

@@ -31,7 +31,7 @@ and each needs something only the family has.
 | Routines | **Verified**, on the server and on the wall | `tests/server/routines.test.ts` (11), `e2e/child-day.spec.ts` |
 | The shopping list (TO BUY), with its favourites shelf | **Verified**. The Siri Shortcut is **hardware-pending** (its server side is verified) | `tests/server/shopping.test.ts` (17), `shortcuts.test.ts`, `e2e/shopping.spec.ts` |
 | The Training Academy | Opening it: **verified** up to the address it would go to. Coming home again, by the house in the Academy or by itself after five minutes: **verified** in a browser, on both sides. Progress that comes home with the boat, once a grown-up has said yes in both places: **verified** in a browser, on both sides. Progress from a file: **verified**. All of it on the display itself: **hardware-pending** | `tests/client/trip.test.ts`, `tests/server/academy.test.ts`, `e2e/records.spec.ts`, `docs/integrations/ACADEMY.md`; in the Academy, `e2e/house.spec.ts` |
-| The calendar | The display's own Calendar Mode is the calendar (**hardware-pending**). HOMEBASE shows parent-chosen kinds of day (**verified**). A calendar feed inside HOMEBASE: **not built** (the brief calls it optional) | `docs/INTEGRATIONS.md` |
+| The calendar | The display's own Calendar Mode is the calendar (**hardware-pending**). HOMEBASE shows parent-chosen kinds of day (**verified**). A button that opens the display's calendar, for a wall in Fully Kiosk: **verified** up to the link it asks for, **hardware-pending** on the display. A calendar feed inside HOMEBASE: **not built** (the brief calls it optional) | `e2e/family-calendar.spec.ts`, `tests/client/familyCalendar.test.tsx`, `docs/INTEGRATIONS.md` |
 | Photos (MEMORIES) | The display's screen saver first (**hardware-pending**). HOMEBASE's own slideshow and uploads: **verified** on the server; picking photos on a real phone is **hardware-pending**. Starting or setting up the display's Google Photos screen saver from HOMEBASE: **unsupported** (nothing documented allows it; it is set up on the display). Picking photos from Google Photos into HOMEBASE's own slideshow: **not built** (possible, with limits) | `tests/server/media.test.ts` |
 | Looking back, export, correction, deletion (HISTORY) | **Verified**, including where a routine tends to wait (about the routine, never a child) and forgetting a line that was wrong | `tests/server/history.test.ts`, `routine-timing.test.ts`, `e2e/records.spec.ts` |
 | How each connection is doing, and has been | **Verified**: weather, helper, Academy, Siri keys, screens, and the screens' requests — in fixed words, with nothing a family typed | `tests/server/health.test.ts`, `e2e/connections.spec.ts` |
@@ -51,8 +51,8 @@ Every requirement of the brief, one row each: [`TRACEABILITY.md`](TRACEABILITY.m
 
 ## The evidence
 
-- **Tests:** [`TEST_RESULTS.md`](TEST_RESULTS.md) — 523 unit and integration tests; 291 server tests again on
-  PostgreSQL; 45 browser tests at four sizes in Chromium, and the 13 of the phone's side again in WebKit; the
+- **Tests:** [`TEST_RESULTS.md`](TEST_RESULTS.md) — 531 unit and integration tests; 291 server tests again on
+  PostgreSQL; 48 browser tests at four sizes in Chromium, and the 14 of the phone's side again in WebKit; the
   deployment check; the wall measured.
 - **Continuous integration:** `.github/workflows/ci.yml` runs all of it on every pull request, in five jobs.
   Its very first runs (pull request #3) found three real problems that this machine could not show: two

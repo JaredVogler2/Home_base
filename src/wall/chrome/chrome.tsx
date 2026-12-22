@@ -179,6 +179,21 @@ export const CloseGlyph = () => (
   <path d="M30 30 L70 70 M70 30 L30 70" fill="none" stroke={P.ink} strokeWidth="10" strokeLinecap="round" />
 );
 
+/** A page of a calendar, with today on it. */
+export const CalendarGlyph = () => (
+  <>
+    <rect x="22" y="22" width="56" height="56" rx="12" fill={P.paper} stroke={P.ink} strokeWidth="5" />
+    <rect x="22" y="22" width="56" height="18" rx="9" fill={P.terra} />
+    <g fill={P.inkSoft}>
+      <circle cx="38" cy="52" r="4" />
+      <circle cx="50" cy="52" r="4" />
+      <circle cx="62" cy="52" r="4" />
+      <circle cx="38" cy="64" r="4" />
+    </g>
+    <circle cx="50" cy="64" r="5.5" fill={P.honey} />
+  </>
+);
+
 export const WaitGlyph = ({ colour = P.ink }: { colour?: string }) => (
   <path
     d="M30 22 h40 l-20 28 l20 28 h-40 l20 -28 z"

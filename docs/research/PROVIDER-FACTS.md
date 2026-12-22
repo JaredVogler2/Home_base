@@ -33,8 +33,9 @@ fetch with 403, so its articles were read through the site's public JSON route
 | Kiosk mode, start on boot, app pinning, other launchers, the browser's viewport and pixel ratio: **not documented** | help-centre search returns nothing |
 | Third-party only, one report: with Fully Kiosk, "when you turn off the screen, the WiFi turns off" | Home Assistant forum, July 2026 |
 
-**What follows for HOMEBASE.** A web page cannot open the native calendar; the calendar door shows how to get there
-and nothing pretends otherwise. The bottom edge of the screen belongs to Android's navigation bar, so child
+**What follows for HOMEBASE.** A web page in an ordinary browser cannot open the native calendar, and the calendar
+door shows how to get there by hand. In Fully Kiosk it can, once a grown-up has read the app's name off their own
+display (§4). The bottom edge of the screen belongs to Android's navigation bar, so child
 controls keep clear of the last strip. The graphics chip is modest, so the wall is drawn as vector art with a
 handful of moving layers, never a 4K 3D scene. Everything about the browser itself is a thing to measure on the
 device (`docs/DEVICE-CHECKLIST.md`).
@@ -74,7 +75,13 @@ photos show) and every 30 seconds when idle in the daytime; Supabase's free plan
 | Free: start URL, URL allow-list, reload on idle (back to the start URL after a time), launch on boot | `fully-kiosk.com/docs/en/features/all` |
 | PLUS licence (8.90 EUR / 10.99 USD per device, once): kiosk lock-down, screen saver, motion detection, scheduled sleep and wake, remote admin, the JavaScript interface | `fully-kiosk.com/docs/en/legal/fully-plus-license` |
 | Kiosk mode needs: default Home app, usage access, draw over apps, accessibility service, notification access; device administrator for screen off and schedules | `fully-kiosk.com/docs/en/features/permissions` |
-| Other apps can be started from a page with `intent:` URLs or, with PLUS, `fully.startApplication(packageName)` — which needs a package name Apolosign does not publish | `fully-kiosk.com/docs/en/faq/otherapps` |
+| Another app can be started from a page "by opening an `intent:` scheme URL – requires enabled Open Other URL Schemes option". The examples name the app and its screen: `intent:#Intent;component=com.skype.raider/.Main;end`. That option is under Web Content Settings and is not marked PLUS. Its default, and what happens to such a link when it is off: **not documented** | `fully-kiosk.com/docs/en/faq/otherapps`, `…/configuration/web-content` (read December 2026) |
+| The other way, `fully.startApplication(packageName)`, needs PLUS and the JavaScript interface, of which Fully says: "potentially insecure as any website can read ALL your local files, change the device settings etc." and "Enable this option only if you trust all websites loaded" | `…/api/javascript` |
+| An app's component name can be read in Fully: "add that app to the Universal Launcher and you will see the component name in the launcher item Configuration". Universal Launcher → Select Items to Show lists the installed apps, and is not marked PLUS | `…/faq/otherapps`, `…/configuration/universal-launcher` |
+| Coming back: "Another app can stay in the foreground indefinitely if the user doesn't press the Back or Home button." The Regain Focus Timer (PLUS) will "bring Fully to foreground after some idle time with no interactions". With Kiosk Mode (PLUS) Fully is the Home app, so the Home button leads to it | `…/faq/otherapps`, `…/configuration/other`, `…/features/kiosk-mode` |
+| In Kiosk Mode, "All apps started directly by Fully Kiosk are automatically whitelisted" | `…/configuration/kiosk-mode` |
+| A page is told it is hidden when another app is in front; an `intent:` link must be on the URL Whitelist where one is used: **not documented** | — |
+| "Auto Reload after Page Error" (Web Auto Reload) loads the page again after a failure; not marked PLUS | `…/configuration/web-auto-reload` |
 
 ## 5. Google Photos
 

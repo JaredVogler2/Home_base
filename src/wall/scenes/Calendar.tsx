@@ -3,8 +3,11 @@ import { dayInfo } from '../../../shared/pictures';
 import { addDays, weekdayOf } from '../../../shared/time';
 import { P } from '../../art/palette';
 import { DayPicture } from '../../art/pictures';
+import { CalendarGlyph } from '../chrome/chrome';
 import { useWall } from '../context';
+import { useFamilyCalendar } from '../familyCalendar';
 import type { Box } from '../home/layout';
+import { BigButton } from './bits';
 import { Frame } from './Frame';
 import styles from './Calendar.module.css';
 
@@ -13,8 +16,9 @@ import styles from './Calendar.module.css';
  *
  * Two things. For a child: this week as seven cards with a picture of what kind of day each is — a school day,
  * a visitor, a birthday — and nothing more; a grown-up chooses those pictures, and the appointments themselves
- * never come to this screen. For a grown-up: how to get to the display's own calendar, which is where the
- * family's real calendar lives. HOMEBASE cannot open that calendar itself, and says so.
+ * never come to this screen. For a grown-up: the way to the display's own calendar, which is where the family's
+ * real calendar lives. Where a grown-up has said which app that is, a button opens it (see ../familyCalendar);
+ * the way by hand is always shown, because only the display knows whether the button can work.
  */
 
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -22,6 +26,7 @@ const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 
 export function Calendar({ origin }: { origin: Box | null }) {
   const wall = useWall();
   const { view } = wall;
+  const openFamilyCalendar = useFamilyCalendar();
   const week = Array.from({ length: 7 }, (_, index) => addDays(view.today, index));
   const labelsOf = (date: string) => view.calendar.find((day) => day.date === date)?.labels ?? [];
   const todays = labelsOf(view.today);
@@ -82,6 +87,21 @@ export function Calendar({ origin }: { origin: Box | null }) {
 
         <aside className={styles.native} aria-label="The family calendar">
           <h2>The family calendar</h2>
+          {openFamilyCalendar && (
+            <>
+              <div className={styles.open}>
+                <BigButton
+                  tone="honey"
+                  word="Open the calendar"
+                  onTap={openFamilyCalendar}
+                  testId="open-family-calendar"
+                >
+                  <CalendarGlyph />
+                </BigButton>
+              </div>
+              <p>If it does not open:</p>
+            </>
+          )}
           <ol className={styles.steps}>
             <li>
               <svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">
@@ -127,31 +147,15 @@ export function Calendar({ origin }: { origin: Box | null }) {
             </li>
             <li>
               <svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">
-                <rect
-                  x="22"
-                  y="22"
-                  width="56"
-                  height="56"
-                  rx="12"
-                  fill={P.paper}
-                  stroke={P.ink}
-                  strokeWidth="5"
-                />
-                <rect x="22" y="22" width="56" height="18" rx="9" fill={P.terra} />
-                <g fill={P.inkSoft}>
-                  <circle cx="38" cy="52" r="4" />
-                  <circle cx="50" cy="52" r="4" />
-                  <circle cx="62" cy="52" r="4" />
-                  <circle cx="38" cy="64" r="4" />
-                </g>
-                <circle cx="50" cy="64" r="5.5" fill={P.honey} />
+                <CalendarGlyph />
               </svg>
               <span>Open the Calendar.</span>
             </li>
           </ol>
           <p className={styles.fine}>
-            HOMEBASE cannot open the display’s own calendar for you. To come back, open HOMEBASE again from
-            the display’s home screen.
+            {openFamilyCalendar
+              ? 'To come back: swipe up from the bottom edge and tap the Back arrow, or open HOMEBASE again from the display’s home screen.'
+              : 'To come back, open HOMEBASE again from the display’s home screen. A grown-up can set a button for all this, on their phone: Family → Kinds of day.'}
           </p>
         </aside>
       </div>

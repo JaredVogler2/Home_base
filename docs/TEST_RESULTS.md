@@ -11,12 +11,12 @@ those are listed at the end.
 | What | Command | Result |
 | --- | --- | --- |
 | Formatting, lint, types | `npm run format:check`, `npm run lint`, `npm run typecheck` | Clean |
-| Unit and integration tests, built-in database | `npm test` | **523 passed**, 4 skipped (42 files). Three of the four hold our copy of the Academy's checksum to the Academy's own source, and run where that is checked out too: they pass |
+| Unit and integration tests, built-in database | `npm test` | **531 passed**, 4 skipped (44 files). Three of the four hold our copy of the Academy's checksum to the Academy's own source, and run where that is checked out too: they pass |
 | Server tests on real PostgreSQL 16 | `npm run test:pg` | **291 passed** (24 files), including backup and restore. An earlier state of the suite was also run on a brand-new server, which is how the first problem below was reproduced |
 | Production build | `npm run build` | Built: 1.4 MB on disk, 44 files in the offline shell |
-| Browser tests, four screen sizes, Chromium | `npm run test:e2e` | **44 passed**, 1 skipped (needs a built app) |
+| Browser tests, four screen sizes, Chromium | `npm run test:e2e` | **47 passed**, 1 skipped (needs a built app) |
 | The skipped one, against the built app | `E2E_SERVER=production npx playwright test e2e/offline.spec.ts` | **2 passed**, and `e2e/unattended.spec.ts` against the built app too (5) |
-| The phone's browser tests again in WebKit (Safari's engine) | CI only: `E2E_WEBKIT=1 npx playwright test --project=phone-webkit` | **All passed** on GitHub, from the first run (11 of 11 then; 13 now, the newest not run there yet) |
+| The phone's browser tests again in WebKit (Safari's engine) | CI only: `E2E_WEBKIT=1 npx playwright test --project=phone-webkit` | **All passed** on GitHub, from the first run (11 of 11 then; 14 now, the newest not run there yet) |
 | A deployment, checked from outside | `npm run verify:deployment -- http://127.0.0.1:4173` | 23 checks, "All as it should be" |
 | The wall, measured | `npm run measure` | Table below |
 | Known problems in what ships | `npm audit --omit=dev --audit-level=high` | None found |
@@ -53,9 +53,9 @@ holds, and a network that reaches nothing — and talks to it over HTTP as phone
 | `tests/server/optimistic.test.ts` | 8 | What a screen shows the instant something is tapped agrees with what the server then says — and about stars is behind, never ahead |
 | `tests/server/demo.test.ts`, `cron.test.ts`, `log.test.ts` | 12 | The made-up family; the daily nudge; nothing a family typed in the server's log |
 | `tests/server/backup.test.ts` | 1 | `pg_dump` and restore into an empty database: the same household (PostgreSQL only) |
-| `tests/shared/*.test.ts` | 60 | Colour and sky, deployment and CI configuration, Academy export format, safety words, badges, the plan's fairness sums, code boundaries, migrating beside another database, ids made where a browser withholds its own |
+| `tests/shared/*.test.ts` | 63 | Colour and sky, deployment and CI configuration, Academy export format, safety words, badges, the plan's fairness sums, code boundaries, migrating beside another database, ids made where a browser withholds its own, the name of an app on the display |
 | `tests/client/pictures.test.tsx` | 129 | Every drawing a parent can choose exists and draws cleanly: no broken number, no words inside a picture, none too heavy |
-| `tests/client/*` (the rest) | 47 | ZIP lookup; photo shrinking; the wall's helpers (what to wear, glad tidings, whether the display keeps up); the gentle timer; the trip to the Academy and back; a wall that notices nobody is there, gives up a request that is never answered, and starts again after a fault |
+| `tests/client/*` (the rest) | 52 | ZIP lookup; photo shrinking; the wall's helpers (what to wear, glad tidings, whether the display keeps up); the gentle timer; the trip to the Academy and back; the button to the display's calendar; a wall that notices nobody is there, gives up a request that is never answered, and starts again after a fault |
 
 Browser tests (`e2e/`, Playwright, each starting its own server with an in-memory database):
 
@@ -72,6 +72,7 @@ Browser tests (`e2e/`, Playwright, each starting its own server with an in-memor
 | `offline.spec.ts` | A mission finished with no signal is kept, survives a reload and is sent exactly once; a reload with no signal still draws the house |
 | `unattended.spec.ts` | The wall left to itself: a picture it has never heard of, a room it cannot draw, a page it cannot draw at all, a request that is never answered, a timer nobody stops |
 | `motion.spec.ts` | Reduced motion, calm mode and quiet hours leave nothing animating; a wall nobody can see holds its animations and picks them up again |
+| `family-calendar.spec.ts` | A parent sets up the button that opens the display's own calendar, and takes it away; a tap asks for exactly that app; where nothing opens, the house stays and says so |
 | `layouts.spec.ts` | The house fits, with nothing overlapping, at 1920×1080, 1280×720, an upright tablet and a phone; no grown-ups' page scrolls sideways |
 | `a11y.spec.ts` | axe scans of the wall and the grown-ups' side with no rule switched off; keyboard reaches every room; Escape goes home |
 | `auth.spec.ts` | Sign up, recovery codes shown once, sign out and in, a wrong password, an invitation |

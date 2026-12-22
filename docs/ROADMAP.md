@@ -41,7 +41,8 @@ the Apolosign itself is unknown: whether its browser keeps the house on screen, 
 Calendar Mode come and go as hoped, what voices it has, how smooth 4K is on its chip, whether a small child
 can reach the bottom row. The answers decide, among other things:
 
-- which way the wall is kept on screen (the display's own browser, an installed web app, or Fully Kiosk);
+- how the wall is kept on screen with Fully Kiosk, which the owner has chosen: free or with its licence (section D);
+- whether the button that opens the display's calendar does so, and the easiest way back (section E);
 - whether the Academy's picture of a house brings a child home on the display as it does in a browser (section G3);
 - whether the wall's self-chosen "light" motion is enough or the house should start still on this hardware;
 - which voice Tock should use, or whether to keep him silent with words in the bubble.
