@@ -748,6 +748,22 @@ export const academyLinks = hb.table(
   (t) => [uniqueIndex('academy_links_player_key').on(t.householdId, t.playerId)],
 );
 
+/**
+ * Somebody who plays at the Academy on this family's screen and whom no grown-up has said is one of the children
+ * yet: enough for a grown-up to be asked "who is this?", and nothing about what they played.
+ */
+export const academyArrivals = hb.table(
+  'academy_arrivals',
+  {
+    householdId: householdId(),
+    playerId: text('player_id').notNull(),
+    /** The picture they chose at the Academy's front door. */
+    picture: text('picture').notNull(),
+    lastSeenAt: instant('last_seen_at').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.householdId, t.playerId] })],
+);
+
 /** One Academy sitting, as a total: which world, how many tries, how many with help. No answers, no times per item. */
 export const academySessions = hb.table(
   'academy_sessions',
@@ -1026,6 +1042,7 @@ export const HOUSEHOLD_TABLES = [
   'shopping_items',
   'shopping_item_history',
   'academy_links',
+  'academy_arrivals',
   'academy_sessions',
   'connections',
   'calendar_rules',

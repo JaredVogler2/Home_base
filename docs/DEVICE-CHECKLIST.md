@@ -73,8 +73,10 @@ watching over a day.
 then opens without the address bar. After a restart someone taps its icon. Simplest; nothing is locked.
 
 **D2. Fully Kiosk Browser (free features).** From Google Play. Set the *Start URL* to your address, *Launch on
-boot*, and *Reload on idle*. These are free. It does not lock the display: a child can still leave with the
-navigation bar.
+boot*, *Auto Reload on Idle* and *Auto Reload after Page Error*. These are free. It does not lock the display: a
+child can still leave with the navigation bar. For the button that opens the calendar, also switch on *Web Content
+Settings → Open Other URL Schemes* (section E). Leave *Enable JavaScript Interface* off: HOMEBASE does not use it, and
+Fully warns that it lets any page it shows change the display's settings.
 
 **D3. Fully Kiosk PLUS (a one-off licence per device).** Adds real kiosk lock-down, scheduled sleep and wake,
 and its own screen saver. It needs to be the default Home app and several Android permissions (usage access,
@@ -94,16 +96,22 @@ in a way you cannot undo.
 
 ## E. The family calendar (the display's own Calendar Mode)
 
-HOMEBASE does not show your calendar and **cannot open Calendar Mode for you**: the manufacturer documents no
-way for a web page or another app to start it. The calendar room in the house says so, and shows a child only
-the pictures you choose for each day.
+HOMEBASE does not show your calendar: its calendar room shows a child only the pictures you choose for each day.
+In **Fully Kiosk** the house can have a button that opens your calendar. The manufacturer does not publish the name of
+its calendar app, so you read it off the display once, and nobody has yet seen the button work on this display:
+E4–E4d are how to find out. In any other browser the way there is by hand, and the calendar room shows it.
 
 | # | Try | Found |
 | --- | --- | --- |
 | E1 | Make a **shared family calendar** in iCloud (or Google) with only household events, so that work and medical appointments never appear on the wall | |
 | E2 | Connect it in Calendar Mode. Note: two-way sync for iCloud and Google; **the direction is chosen at the first import and cannot be changed**; Outlook is one-way through a published link | |
 | E3 | Add, change and delete an event on each parent's phone and on the display; check each appears on the others | |
-| E4 | From the house, how do you get to Calendar Mode and back? (*Calendar settings → Go to Section → Default Launcher*, or the Calendar app in Android Mode.) Write the shortest route down for the family | |
+| E4 | In Fully's settings: *Universal Launcher → Select Items to Show*, add the calendar app, and look at that item's configuration. Write its component name down (it has a slash in the middle). On a phone: *Family → Kinds of day → Set it up*, and type it in | A round calendar button appears at the bottom of the house |
+| E4a | Tap it | The display's calendar opens. If instead Tock says "The calendar did not open", check *Open Other URL Schemes* and the name. If the house is replaced by an error page, write down what it says |
+| E4b | Come back: swipe up from the bottom edge and tap the Back arrow. Then try the round Home button | Back should lead to the house. Home leads to the display's home screen, or to the house where Fully is the Home app (D3) |
+| E4c | Leave the calendar open for a few minutes, then come back | The house is as it was, and Tock did not talk behind the calendar. With PLUS, *Other Settings → Regain Focus Timer* can bring the house back by itself: is that wanted, and after how long? |
+| E4d | If you use Fully's *URL Whitelist*, or its kiosk mode, tap the button again after switching it on | It still opens. Fully does not say whether the link has to be on the list |
+| E4e | Without Fully: how do you get to Calendar Mode and back? (*Calendar settings → Go to Section → Default Launcher*, or the Calendar app in Android Mode.) Write the shortest route down for the family | |
 | E5 | Is Calendar Mode still usable when HOMEBASE or the Wi-Fi is down? | It should be: it is the display's own |
 
 ## F. Photos (the display's own screen saver)
@@ -121,9 +129,12 @@ the pictures you choose for each day.
 | # | Try | Found |
 | --- | --- | --- |
 | G1 | *Family → Training Academy*: save the Academy's address, switch "The boat sails" on | |
-| G2 | On the wall, tap the boat, then "Sail to the Academy" | The Academy opens in the same window | |
-| G3 | **Coming home** — the thing most likely to need help. Try: the swipe-up navigation bar's Back; in an installed web app, the bar naming the other site and its close button; in Fully Kiosk, its home gesture or "Reload on idle" | Which one can your child do alone? | |
-| G4 | Does the Academy keep its own progress on the display between visits? | It should (its own storage) | |
+| G2 | On the wall, tap the boat, then "Sail to the Academy" | The Academy opens in the same window |
+| G3 | **Coming home**: tap the picture of a house at the top left of the Academy | HOMEBASE is back on the whole screen, and Tock says "Welcome home!" |
+| G3a | Sail there, choose a picture, and leave it alone for a little over five minutes | It comes home by itself |
+| G3b | One child plays and comes home; another sails | The Academy asks who is playing |
+| G3c | In the Academy, *Grown-ups* → switch on "Tell our home screen what was played"; a child finishes an activity and comes home; on a phone, *Family → Training Academy → Who is this?* | The picture they chose is there to be named. After the next trip that child's sittings are on the same page |
+| G4 | Does the Academy keep its own progress on the display between visits? | It should (its own storage) |
 | G5 | Sound in the Academy after coming from HOMEBASE | |
 
 ## H. How it feels (performance)

@@ -102,9 +102,33 @@ HOMEBASE would be, and it keeps working if HOMEBASE is off. Use a *shared family
 medical appointments never appear on a wall. In HOMEBASE, *Family → Kinds of day* lets you put up to three
 pictures on a day for the children: school, a visitor, a birthday. That is all the children's calendar shows.
 
+If the wall runs in Fully Kiosk, the house can have a button that opens your real calendar. It is set up once, at
+the top of *Family → Kinds of day*: switch on one option in Fully, read the calendar app's name there, and type it
+in. To come back from the calendar, swipe up from the bottom edge and tap the Back arrow. Anyone at the wall can tap
+the button, and it shows whatever that app shows.
+
 For photos, the display's own screen saver with Google Photos is the first choice. HOMEBASE's own slideshow
 (*Family → Photos*) is there if you prefer: your phone shrinks each photo before sending it, which also removes
 where and when it was taken. *Hide the photos for now* is for when visitors come.
+
+## The Training Academy
+
+The boat on the pond sails to the Training Academy, once you have switched it on in *Family → Training Academy*.
+The Academy asks who is playing, shows a picture of a house to come home by, and comes home by itself after five
+minutes with nobody there.
+
+If you would like to see here what your children play there, and give stars for taking part if you wish, set it up
+once:
+
+1. **On the wall:** sail to the Academy, open *Grown-ups* there, and switch on **Tell our home screen what was
+   played**.
+2. Let your child play something and come home.
+3. **On your phone:** *Family → Training Academy → Who is this?* shows the picture they chose. Say who it is. Do
+   this once for each child.
+
+After that it comes by itself each time the boat comes home: which island, the day, whether it was finished, and
+how many tries were on their own or with help. Never answers, scores or a name. A child who plays on another
+tablet can be brought in with a file, on the same page. ([More](integrations/ACADEMY.md).)
 
 ## Sound, calm and night
 

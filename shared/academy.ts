@@ -14,6 +14,9 @@ import { localDateOf, type LocalDate } from './time.js';
  *
  * What comes out is one small total per sitting: which island, which activity, which day, finished or not, and how
  * many answers were given alone and how many with help. That is all HOMEBASE keeps.
+ *
+ * The Academy can also send those same totals home with the boat, a few at a time ("What comes home with the boat",
+ * below).
  */
 
 export const ACADEMY_EXPORT_FORMAT = 'training-academy.profile-export';
@@ -293,6 +296,85 @@ export function summariseAcademy(file: AcademyExport, timeZone: string): Academy
     .sort((a, b) =>
       a.localDate < b.localDate ? -1 : a.localDate > b.localDate ? 1 : a.sessionId.localeCompare(b.sessionId),
     );
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// What comes home with the boat
+// ---------------------------------------------------------------------------------------------------------------------
+
+/**
+ * What the Academy tells the wall as the screen comes home, where a grown-up has switched that on in the Academy
+ * (its `src/game/report.ts`): for each player on the device their made-up id, the picture they chose, and one small
+ * total for each of their latest sittings. It is the same totals the export file is boiled down to, already boiled
+ * down. The nickname is not in it, nor any answer, nor whether one was right.
+ *
+ * It passes through a child's browser on its way, so nothing in it is believed further than it has to be: it is
+ * held to these shapes and sizes, it can add sittings only to a child a parent has linked, and what a sitting
+ * earns is worked out from the family's own settings, up to its daily limit.
+ */
+export const ACADEMY_REPORT_VERSION = 1;
+/** The Academy holds up to eight players on a device. */
+export const MAX_REPORT_PLAYERS = 8;
+/** More than the Academy sends for all its players together. */
+export const MAX_REPORT_SITTINGS = 200;
+/** Largest report accepted, in characters. */
+export const MAX_REPORT_CHARS = 64 * 1024;
+/** The pictures at the Academy's front door (`AVATAR_IDS` in its `src/engine/schema.ts`). */
+export const ACADEMY_PICTURES = ['sun', 'moon', 'leaf', 'shell', 'star', 'drop'] as const;
+
+const flag = v.picklist([0, 1]);
+const ReportSchema = v.object({
+  v: v.literal(ACADEMY_REPORT_VERSION),
+  players: v.pipe(
+    v.array(
+      v.object({
+        id: recordId,
+        picture: v.picklist(ACADEMY_PICTURES),
+        /** Sitting id, activity id, when it began, finished or not, answers given, and how many with help. */
+        sittings: v.pipe(
+          v.array(
+            v.pipe(
+              v.strictTuple([recordId, lessonId, timestamp, flag, count, count]),
+              v.check(([, , , , attempts, supported]) => supported <= attempts, 'more helped than given'),
+            ),
+          ),
+          v.maxLength(MAX_REPORT_SITTINGS),
+        ),
+      }),
+    ),
+    v.maxLength(MAX_REPORT_PLAYERS),
+  ),
+});
+
+export type AcademyReport = v.InferOutput<typeof ReportSchema>;
+export type AcademyReportPlayer = AcademyReport['players'][number];
+
+/** Check a report from the start, or say it is not one. */
+export function checkAcademyReport(input: unknown): AcademyReport | null {
+  const parsed = v.safeParse(ReportSchema, input);
+  if (!parsed.success) return null;
+  const { players } = parsed.output;
+  const sittings = players.flatMap((player) => player.sittings.map(([id]) => id));
+  const oneOfEach = (ids: string[]) => new Set(ids).size === ids.length;
+  return oneOfEach(players.map((player) => player.id)) &&
+    oneOfEach(sittings) &&
+    sittings.length <= MAX_REPORT_SITTINGS
+    ? parsed.output
+    : null;
+}
+
+/** One player's sittings from a report, as HOMEBASE keeps them. */
+export function sittingsOf(player: AcademyReportPlayer, timeZone: string): AcademySessionSummary[] {
+  return player.sittings.map(([sessionId, lesson, startedAt, finished, attempts, supported]) => ({
+    sessionId,
+    world: academyWorldOf(lesson),
+    lessonId: lesson,
+    localDate: localDateOf(new Date(startedAt), timeZone),
+    completed: finished === 1,
+    attempts,
+    independent: attempts - supported,
+    supported,
+  }));
 }
 
 /** The weeks a summary may look back over. */

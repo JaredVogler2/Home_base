@@ -1,16 +1,15 @@
+import { awayMs, touched } from '../lib/presence';
+
 /**
  * Keeping the app's own files on the device, and taking a new version when there is one.
  *
  * A wall is never reloaded in the middle of somebody's turn: when a new version has arrived, the page waits
- * until nobody has touched it for a minute, then starts afresh. Anything queued to send is in IndexedDB and is
- * sent by the new page exactly as the old one would have.
+ * until nobody has been here for a minute (a timer a child has started counts as somebody: see
+ * src/lib/presence.ts), then starts afresh. Anything queued to send is in IndexedDB and is sent by the new page
+ * exactly as the old one would have.
  */
 export function registerServiceWorker(): void {
   if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return;
-  let lastTouch = Date.now();
-  const touched = () => {
-    lastTouch = Date.now();
-  };
   window.addEventListener('pointerdown', touched, { passive: true });
   window.addEventListener('keydown', touched);
 
@@ -21,7 +20,7 @@ export function registerServiceWorker(): void {
     if (!hadController || waiting) return;
     waiting = true;
     const timer = window.setInterval(() => {
-      if (Date.now() - lastTouch > 60_000) {
+      if (awayMs() > 60_000) {
         window.clearInterval(timer);
         window.location.reload();
       }

@@ -15,6 +15,13 @@
       "when": 1795662848655,
       "tag": "0001_security",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797932132172,
+      "tag": "0002_academy_arrivals",
+      "breakpoints": true
     }
   ]
 }

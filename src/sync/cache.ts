@@ -16,6 +16,7 @@ const DB_VERSION = 1;
 export interface Cache {
   loadSnapshot(): Promise<Snapshot | null>;
   saveSnapshot(snapshot: Snapshot): Promise<void>;
+  forgetSnapshot(): Promise<void>;
   loadOutbox(): Promise<OpEnvelope[]>;
   addToOutbox(op: OpEnvelope, seq: number): Promise<void>;
   removeFromOutbox(ids: readonly string[]): Promise<void>;
@@ -46,6 +47,9 @@ export function openCache(): Cache {
     async saveSnapshot(snapshot) {
       await (await db()).put('kv', snapshot, 'snapshot');
     },
+    async forgetSnapshot() {
+      await (await db()).delete('kv', 'snapshot');
+    },
     async loadOutbox() {
       const rows = (await (await db()).getAllFromIndex('outbox', 'seq')) as StoredOp[];
       return rows.map((row) => row.op);
@@ -73,6 +77,9 @@ export function memoryCache(): Cache {
     loadSnapshot: async () => snapshot,
     saveSnapshot: async (next) => {
       snapshot = next;
+    },
+    forgetSnapshot: async () => {
+      snapshot = null;
     },
     loadOutbox: async () => [...outbox.values()].sort((a, b) => a.seq - b.seq).map((row) => row.op),
     addToOutbox: async (op, seq) => {

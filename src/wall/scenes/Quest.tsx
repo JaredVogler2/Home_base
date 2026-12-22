@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { RETURN_REASONS, type Occurrence } from '../../../shared/model';
-import { ACTION_PICTURES } from '../../../shared/pictures';
+import { actionInfo } from '../../../shared/pictures';
 import { P } from '../../art/palette';
 import { ActionPicture } from '../../art/pictures';
 import { CloseGlyph, HandGlyph, TickGlyph } from '../chrome/chrome';
@@ -21,7 +21,8 @@ import { Who } from './Who';
  * Nothing here can be lost: a mission not done simply is not done, and tomorrow is another board.
  */
 
-const sayOf = (mission: Occurrence): string => mission.say ?? ACTION_PICTURES[mission.picture].say;
+const sayOf = (mission: Occurrence): string =>
+  mission.say ?? (actionInfo(mission.picture).say || mission.title);
 
 /** How many finished missions the tray shows (the latest ones). */
 const TRAY = 8;

@@ -21,10 +21,10 @@ that makes it installable, safe to host and provable.
 | 5 | Missions (QUEST), stars and rewards (BANK), routines, the shopping list (TO BUY) on the server | 04, 05, 06, 10 | Done | `server/domain/` |
 | 6 | The wall: the house, eight rooms, the guide, 119 drawings, speech and sound | 02, 04–10 | Done | `src/wall/`, `src/art/` |
 | 7 | The grown-ups' side on a phone; grown-ups' area on the wall | 11 | Done | `src/parent/` |
-| 8 | The Academy (launch and parent-mediated import), kinds of day (calendar), photos (memories) | 07, 08, 09 | Done, within what is possible | `docs/integrations/` |
+| 8 | The Academy (there and back, progress with the boat or from a file), kinds of day (calendar), photos (memories) | 07, 08, 09 | Done, within what is possible | `docs/integrations/` |
 | 9 | Looking back: history, charts, export, correction, deletion, retention | 11 | Done | `server/domain/history.ts`, `export.ts` |
 | 10 | The sky that follows the real day and weather at home (asked for mid-way) | — | Done | `docs/integrations/WEATHER.md` |
-| 11 | Installable, offline, security headers, hosting on Vercel or anywhere, CI | 13 | Done; **not yet deployed** | [`DEPLOYMENT.md`](DEPLOYMENT.md) |
+| 11 | Installable, offline, security headers, hosting on Vercel or anywhere, CI | 13 | Done; deployed as a demo, **with no database yet** | [`DEPLOYMENT.md`](DEPLOYMENT.md) |
 | 12 | The optional planning helper (Anthropic or OpenAI) | 12 | Four of the eight jobs built | `docs/integrations/AI.md` |
 | 13 | Proof: server tests, browser tests, accessibility, measurement, threat model, costs | 14 | Done here; **hardware and hosting still to be proven** | [`TEST_RESULTS.md`](TEST_RESULTS.md), [`THREAT-MODEL.md`](THREAT-MODEL.md) |
 | 14 | Refinement from what the tests found; keepsakes, first-visit tour, self-tuning motion | 14 | Done | `git log` |
@@ -41,14 +41,16 @@ the Apolosign itself is unknown: whether its browser keeps the house on screen, 
 Calendar Mode come and go as hoped, what voices it has, how smooth 4K is on its chip, whether a small child
 can reach the bottom row. The answers decide, among other things:
 
-- which way the wall is kept on screen (the display's own browser, an installed web app, or Fully Kiosk);
-- how a child comes home from the Academy (section G3 — the thing most likely to need a change);
+- how the wall is kept on screen with Fully Kiosk, which the owner has chosen: free or with its licence (section D);
+- whether the button that opens the display's calendar does so, and the easiest way back (section E);
+- whether the Academy's picture of a house brings a child home on the display as it does in a browser (section G3);
 - whether the wall's self-chosen "light" motion is enough or the house should start still on this hardware;
 - which voice Tock should use, or whether to keep him silent with words in the bubble.
 
-### 2. Put it on the internet — *waiting for: the owner's Vercel and database accounts, and their say-so*
+### 2. Give the hosted site a database — *waiting for: the owner, who will set it up*
 
-[`DEPLOYMENT.md`](DEPLOYMENT.md), about half an hour. Then `npm run verify:deployment -- <address>` and
+The site is on Vercel as a demo. [`DEPLOYMENT.md`](DEPLOYMENT.md) says how to give it a database, so that it can hold
+a real family. Then `npm run verify:deployment -- <address>` and
 `/api/health`. This is where several things written from documentation get proven or corrected:
 
 - that the restricted database role can be created and used on a hosted database (`"isolation": "database"`);

@@ -84,6 +84,26 @@ export async function resetDemo(): Promise<void> {
   await api.dispose();
 }
 
+/** Say which app the wall's calendar button opens, as a parent does on their phone; null takes the button away. */
+export async function setCalendarApp(calendarApp: string | null): Promise<void> {
+  const api = await guardianApi();
+  const reply = await api.post(`${BASE}/api/sync/ops`, {
+    data: {
+      ops: [
+        {
+          id: crypto.randomUUID(),
+          type: 'household.settings',
+          input: { patch: { wall: { calendarApp } } },
+          at: new Date().toISOString(),
+        },
+      ],
+    },
+    headers: { origin: BASE },
+  });
+  expect(await reply.text(), 'setting the calendar app').toContain('"applied"');
+  await api.dispose();
+}
+
 /** What the server says the household is, as seen by whoever the context is signed in as. */
 export async function snapshot(target: Target): Promise<Snapshot> {
   const reply = await requestOf(target).get(`${BASE}/api/sync`, { headers: { 'cache-control': 'no-store' } });

@@ -165,16 +165,21 @@ readers, a line of words.
 ## 12. The Training Academy is visited, not embedded
 
 **Chosen.** The boat on the pond navigates the whole window to the Academy's own address — an https address on a
-server-side allow-list, with nothing added to it. Progress comes back only if a parent exports a player from
-the Academy and imports the file here, with consent, for one child (`docs/integrations/ACADEMY.md`).
+server-side allow-list. After a `#`, which no server is sent, stand the way back to the wall and a number made up
+for the trip; nothing about the child. Progress comes back in the same way, once a grown-up has switched that on in
+the Academy and a parent has said here which child is meant; or from a file, for play on another device
+(`docs/integrations/ACADEMY.md`).
 
 **Why not an iframe.** The Academy's hosting configuration sends `X-Frame-Options: DENY`; and a frame would not
-share its storage anyway. **Why not live sync.** It needs a change to the Academy's repository, which was not
-authorised. A proposal for it is written down, not built.
+share its storage anyway. **Why not have the Academy send each sitting as it ends.** That needs a key kept in a
+child's browser and an Academy that may talk to another server; today it may talk to nobody, and a parent can be
+told so in one sentence. Handing it over on the way home needs neither. The price is that nothing arrives until
+the screen comes home, and that only the wall's own Academy is told of.
 
-**What it costs.** Coming home from the Academy is the display's own "back" (or a kiosk browser's home button):
-HOMEBASE cannot put a button inside another site. This is a real limitation for a three-year-old and is the
-first thing to try on the real device.
+**Coming home.** HOMEBASE cannot put a button inside another site. For the first weeks that meant the display's own
+"back", which a three-year-old cannot be expected to find. In December 2026 the owner asked for the trip to be
+mended on both sides: the Academy now shows a picture of a house when the boat has brought somebody, asks who is
+playing each time, and comes back by itself after five minutes with nobody there.
 
 ## 13. The calendar stays in the display's own Calendar Mode
 
@@ -185,6 +190,17 @@ parent picks for each day (school, a visitor, a birthday) and how to switch the 
 (PROVIDER-FACTS §1), and the brief says not to invent one. A read-only "glance" through CalDAV or Google would
 put private events on a child's screen unless filtered by a parent anyway — so the parent's pictures *are* the
 filter. The provider adapter is on the roadmap, not built.
+
+**A button that opens it (December 2026).** The owner chose Fully Kiosk for the wall and asked for a button that
+switches to the calendar. Fully opens an app from a link that names it. Apolosign publishes no name, so HOMEBASE
+still invents none: a parent reads it off their own display, in Fully, and types it in. Until then there is no
+button, and the way by hand is shown either way.
+
+Fully offers two ways to do this, and the plain link was chosen over its JavaScript interface. The interface would
+tell the wall whether it is in Fully at all, but it needs the paid licence and, in Fully's own words, lets "any
+website" it shows read the display's files and change its settings. The price of the plain link is that nothing
+says whether it worked. So the wall looks for itself: if it is still in front three seconds later, it says that the
+calendar did not open. The button is open to anyone at the wall, because the display's calendar is too.
 
 ## 14. Photos: the display's screensaver first; our own slideshow second
 

@@ -16,6 +16,7 @@ import {
   wallets,
   weeklyTotals,
 } from '../db/schema.js';
+import { listAcademyArrivals } from './academy.js';
 import { listGoals, listRedemptions, listRewards } from './bank.js';
 import { auditLog, bumpRevision, Reject, type Ctx } from './context.js';
 import {
@@ -242,6 +243,7 @@ export async function exportHousehold(ctx: Ctx): Promise<Record<string, unknown>
     photographs: await listMedia(ctx, false),
     academy: {
       links: await listAcademyLinks(ctx),
+      notNamedYet: await listAcademyArrivals(ctx),
       sessions: sessionRows.map((row) => ({
         sessionId: row.sessionId,
         profileId: row.profileId,

@@ -288,6 +288,8 @@ describe('requests that are not requests', () => {
       { academy: { url: 'https://evil.example/', enabled: true } },
       { academy: { url: 'javascript:alert(1)' } },
       { academy: { url: 'https://training-academy-dun.vercel.app/?token=abc' } },
+      { wall: { calendarApp: 'com.example.calendar' } },
+      { wall: { calendarApp: 'com.example.calendar/.Main;S.more=1' } },
       { ai: { monthlyCapCents: -1 } },
       { __proto__: { polluted: true }, guideName: '' },
     ]) {
@@ -299,6 +301,7 @@ describe('requests that are not requests', () => {
       patch: {
         academy: { url: 'https://training-academy-dun.vercel.app/', enabled: true },
         guideName: 'Pip',
+        wall: { calendarApp: 'com.example.calendar/.Main' },
       },
     });
     const settings = (await family.parent.pull()).household.settings;
@@ -307,6 +310,7 @@ describe('requests that are not requests', () => {
       url: 'https://training-academy-dun.vercel.app/',
     });
     expect(settings.guideName).toBe('Pip');
+    expect(settings.wall.calendarApp).toBe('com.example.calendar/.Main');
     expect(({} as { polluted?: boolean }).polluted).toBeUndefined();
   });
 

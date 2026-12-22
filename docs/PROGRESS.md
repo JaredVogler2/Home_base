@@ -1,12 +1,12 @@
 # Progress
 
-Where HOMEBASE stands, in plain terms, with the evidence. Last brought up to date on 2026-11-26.
+Where HOMEBASE stands, in plain terms, with the evidence. Last brought up to date on 2026-12-22.
 
 **In one paragraph.** HOMEBASE is built and works end to end with a made-up family: a child's wall of pictures,
 the grown-ups' side on a phone, offline use, and everything needed to host it. It is covered by automated tests
 on the built-in database, on real PostgreSQL and in real browsers — Chromium for everything, and WebKit
-(Safari's engine) for the grown-ups' side. It has **not** yet been on the real display, on an iPhone, on the
-internet, or in front of a real child, and it has never spoken to a real AI provider. Those are the next steps,
+(Safari's engine) for the grown-ups' side. It is on the internet as a **demo**, with the made-up family and no
+database. It has **not** yet been on the real display, on an iPhone, or in front of a real child, and it has never spoken to a real AI provider. Those are the next steps,
 and each needs something only the family has.
 
 ## What the words mean
@@ -30,8 +30,8 @@ and each needs something only the family has.
 | Stars and rewards (BANK) | **Verified** | `tests/server/bank.test.ts` (15), `e2e/rewards.spec.ts` |
 | Routines | **Verified**, on the server and on the wall | `tests/server/routines.test.ts` (11), `e2e/child-day.spec.ts` |
 | The shopping list (TO BUY), with its favourites shelf | **Verified**. The Siri Shortcut is **hardware-pending** (its server side is verified) | `tests/server/shopping.test.ts` (17), `shortcuts.test.ts`, `e2e/shopping.spec.ts` |
-| The Training Academy | Opening it: **verified** up to the address it would go to. Bringing progress in: **verified** on the server. Coming home again from the Academy: **hardware-pending**. Live two-way sync: **not built** (needs changes to the Academy and the owner's say-so) | `tests/server/academy.test.ts`, `docs/integrations/ACADEMY.md` |
-| The calendar | The display's own Calendar Mode is the calendar (**hardware-pending**). HOMEBASE shows parent-chosen kinds of day (**verified**). A calendar feed inside HOMEBASE: **not built** (the brief calls it optional) | `docs/INTEGRATIONS.md` |
+| The Training Academy | Opening it: **verified** up to the address it would go to. Coming home again, by the house in the Academy or by itself after five minutes: **verified** in a browser, on both sides. Progress that comes home with the boat, once a grown-up has said yes in both places: **verified** in a browser, on both sides. Progress from a file: **verified**. All of it on the display itself: **hardware-pending** | `tests/client/trip.test.ts`, `tests/server/academy.test.ts`, `e2e/records.spec.ts`, `docs/integrations/ACADEMY.md`; in the Academy, `e2e/house.spec.ts` |
+| The calendar | The display's own Calendar Mode is the calendar (**hardware-pending**). HOMEBASE shows parent-chosen kinds of day (**verified**). A button that opens the display's calendar, for a wall in Fully Kiosk: **verified** up to the link it asks for, **hardware-pending** on the display. A calendar feed inside HOMEBASE: **not built** (the brief calls it optional) | `e2e/family-calendar.spec.ts`, `tests/client/familyCalendar.test.tsx`, `docs/INTEGRATIONS.md` |
 | Photos (MEMORIES) | The display's screen saver first (**hardware-pending**). HOMEBASE's own slideshow and uploads: **verified** on the server; picking photos on a real phone is **hardware-pending**. Starting or setting up the display's Google Photos screen saver from HOMEBASE: **unsupported** (nothing documented allows it; it is set up on the display). Picking photos from Google Photos into HOMEBASE's own slideshow: **not built** (possible, with limits) | `tests/server/media.test.ts` |
 | Looking back, export, correction, deletion (HISTORY) | **Verified**, including where a routine tends to wait (about the routine, never a child) and forgetting a line that was wrong | `tests/server/history.test.ts`, `routine-timing.test.ts`, `e2e/records.spec.ts` |
 | How each connection is doing, and has been | **Verified**: weather, helper, Academy, Siri keys, screens, and the screens' requests — in fixed words, with nothing a family typed | `tests/server/health.test.ts`, `e2e/connections.spec.ts` |
@@ -43,7 +43,7 @@ and each needs something only the family has.
 | The planning helper (Anthropic or OpenAI) | **Simulated**: both providers are faked; no real request has ever been made. Four of the brief's eight jobs are built; four are **not built** | `tests/server/ai.test.ts` (29), `docs/integrations/AI.md` |
 | Installable, offline shell, security headers | **Verified** against the production build on this machine | `npm run verify:deployment` |
 | A first look on the display before hosting (plain http on the home network) | **Simulated**: a tap works in a browser at a network address, where browsers withhold some conveniences. Not private, no offline shell; not tried on the display | `tests/shared/ids.test.ts`; [`DEPLOYMENT.md`](DEPLOYMENT.md) §0 |
-| Hosting on Vercel with a real database | **Account-pending**. Written, configured and checked as far as possible without an account | [`DEPLOYMENT.md`](DEPLOYMENT.md) |
+| Hosting on Vercel with a real database | The site is on Vercel as a demo, with no database. The database is **account-pending**: written, configured and checked as far as possible without one | [`DEPLOYMENT.md`](DEPLOYMENT.md) |
 | Backup and restore | **Verified** on PostgreSQL with `pg_dump` and `psql` | `tests/server/backup.test.ts` |
 | Smoothness at 4K | **Simulated** (headless, no graphics card). The wall drops its ambient movement by itself if the display cannot keep up, and stops moving altogether while nobody can see it | `npm run measure`; [`TEST_RESULTS.md`](TEST_RESULTS.md); `e2e/motion.spec.ts` |
 
@@ -51,8 +51,8 @@ Every requirement of the brief, one row each: [`TRACEABILITY.md`](TRACEABILITY.m
 
 ## The evidence
 
-- **Tests:** [`TEST_RESULTS.md`](TEST_RESULTS.md) — 493 unit and integration tests; 284 server tests again on
-  PostgreSQL; 39 browser tests at four sizes in Chromium, and the 12 of the phone's side again in WebKit; the
+- **Tests:** [`TEST_RESULTS.md`](TEST_RESULTS.md) — 531 unit and integration tests; 291 server tests again on
+  PostgreSQL; 48 browser tests at four sizes in Chromium, and the 14 of the phone's side again in WebKit; the
   deployment check; the wall measured.
 - **Continuous integration:** `.github/workflows/ci.yml` runs all of it on every pull request, in five jobs.
   Its very first runs (pull request #3) found three real problems that this machine could not show: two
@@ -90,7 +90,7 @@ Nothing below can be done from here. Each is small, and written up so that it ca
 
 | What | Who | How long | Where |
 | --- | --- | --- | --- |
-| Put it on the internet | Whoever has (or makes) a Vercel account and a free database | About half an hour | [`DEPLOYMENT.md`](DEPLOYMENT.md), then `npm run verify:deployment -- <address>` |
+| Give the hosted site a database, so that it can hold a real family | Whoever has (or makes) a free database | Less than half an hour | [`DEPLOYMENT.md`](DEPLOYMENT.md), then `npm run verify:deployment -- <address>` |
 | An hour with the real display | A grown-up with a pencil | About an hour | [`DEVICE-CHECKLIST.md`](DEVICE-CHECKLIST.md) A–H |
 | Ten minutes with a child | A willing child and a parent | Ten minutes | Checklist section I |
 | An iPhone: home screen, Siri, photos | A parent | Ten minutes | [`PARENT-GUIDE.md`](PARENT-GUIDE.md), `docs/integrations/SHORTCUTS.md` |
@@ -98,12 +98,11 @@ Nothing below can be done from here. Each is small, and written up so that it ca
 
 ## Decisions that are the owner's
 
-1. **Whether and where to deploy.** Nothing was created on any account. Supabase's free database suits a wall
-   that is on all day; Neon's is fine for trying things ([`COSTS.md`](COSTS.md)).
+1. **Which database.** The owner has put the site on Vercel and will add the database. Supabase's free one suits a
+   wall that is on all day; Neon's is fine for trying things ([`COSTS.md`](COSTS.md)).
 2. **A licence for this public repository.** There is none yet ([`ASSETS.md`](ASSETS.md)).
 3. **Whether to change the Training Academy** so that progress can flow without a file being carried across.
-   HOMEBASE changes nothing in that repository; what would be needed is described in
-   `docs/integrations/ACADEMY.md`.
+   Decided in December 2026: yes. How it works is in `docs/integrations/ACADEMY.md`.
 4. **Whether to switch the planning helper on at all.** Everything works without it.
 
 ## Departures from the brief
@@ -131,6 +130,7 @@ Each is argued in [`DECISIONS.md`](DECISIONS.md); the ones that matter most:
 | 26 Nov | Keepsakes, first-visit tour, the planning helper; the browser tests and what they found; hardening |
 | 26 Nov | Audits against the documents and the brief; the gaps they found closed; documents and evidence (pull request #3) |
 | 26 Nov | The audit's last gaps that need nobody's account or hardware: where a routine waits, favourites, connections, the day-by-day record, stillness when hidden. Two real problems found on the way and fixed: a finished routine that did not feel finished, and taps failing at a plain-http address. The phone's tests in WebKit; a dependency check (pull request #4) |
+| 22 Dec | A critical look at both projects, and the three things the owner chose from it: a wall that looks after itself when nobody is there to; a way home from the Academy; and Academy progress that comes home with it |
 
 ## Known rough edges
 

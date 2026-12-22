@@ -141,7 +141,7 @@ export function More({ rest }: { rest: string[] }) {
           {line(
             'calendar',
             'Kinds of day',
-            'School, a visitor, a birthday: pictures for the children’s calendar',
+            'Pictures for the children’s calendar, and a button that opens yours',
             <DayPicture id="school" />,
           )}
           {line(

@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { ACADEMY_PROBLEM_TEXT, checkAcademyExport, type AcademySummary } from '../../../shared/academy';
-import type { Profile } from '../../../shared/model';
+import type { AcademyArrival, Profile } from '../../../shared/model';
 import { DEFAULT_ACADEMY_HOSTS } from '../../../shared/settings';
 import { Avatar } from '../../art/pictures';
-import { api, ApiError } from '../../sync/api';
+import { api, ApiError, LONG_WAIT_MS } from '../../sync/api';
 import { store } from '../../sync/store';
 import { useParent } from '../context';
 import { PageHead } from '../ui/Page';
@@ -16,6 +16,7 @@ import {
   Row,
   Rows,
   Section,
+  Segmented,
   Sheet,
   Stack,
   Stepper,
@@ -28,9 +29,21 @@ import { useSettings } from './Settings';
 
 /**
  * The Training Academy: the family's separate learning game. HOMEBASE opens it from the boat on the pond and
- * otherwise leaves it alone — it keeps a child's progress on the device it is played on. A parent can bring a
- * summary of that progress here by hand, with an export file, for one child at a time.
+ * otherwise leaves it alone — it keeps a child's progress on the device it is played on. A summary of that progress
+ * can come here in two ways: with the boat, each time the wall comes home, once a grown-up has switched that on in
+ * the Academy and a parent has said here which child each player is; or by hand, with an export file.
  */
+
+/** The pictures children choose between at the Academy's front door. */
+const PICTURE_WORDS: Record<string, string> = {
+  sun: 'the sun',
+  moon: 'the moon',
+  leaf: 'the leaf',
+  shell: 'the shell',
+  star: 'the star',
+  drop: 'the raindrop',
+};
+const pictureOf = (arrival: AcademyArrival) => PICTURE_WORDS[arrival.picture] ?? 'a picture';
 
 const WORLD_WORDS: Record<string, string> = {
   'reading-cove': 'Reading Cove',
@@ -58,6 +71,8 @@ export function AcademyPage() {
   const [open, setOpen] = useState<Profile | null>(null);
   const children = view.profiles.filter((profile) => !profile.archived && profile.independent);
   const links = view.academyLinks ?? [];
+  const arrivals = view.academyArrivals ?? [];
+  const [naming, setNaming] = useState<AcademyArrival | null>(null);
 
   return (
     <>
@@ -75,7 +90,7 @@ export function AcademyPage() {
             />
             <Field
               label="The Academy’s address"
-              hint="Only an https address this HOMEBASE has been told to trust is accepted, and nothing is added to it: no names, no tokens."
+              hint="Only an https address this HOMEBASE has been told to trust is accepted. The boat adds the way back to this wall and nothing about a child."
             >
               <Line>
                 <div style={{ flex: 1, minWidth: 200 }}>
@@ -107,9 +122,8 @@ export function AcademyPage() {
               </Line>
             </Field>
             <p className={styles.itemNote}>
-              Coming home: the Academy is its own site, so HOMEBASE cannot put a button inside it. On the
-              wall, swipe up from the bottom edge and tap back, or see the device guide for a one-tap way
-              home.
+              Coming home: the Academy shows a picture of a house at the top of the screen, which leads back
+              here, and comes back by itself when nobody has touched it for five minutes.
             </p>
           </Stack>
         </Card>
@@ -123,7 +137,7 @@ export function AcademyPage() {
           <Stack>
             <Toggle
               label="Give stars for finished Academy activities"
-              hint="Only for activities you bring in below, and only up to the daily limit."
+              hint="Only for activities that come here, with the boat or in a file, and only up to the daily limit."
               checked={settings.academy.participation.enabled}
               onChange={(enabled) =>
                 set({ academy: { participation: { ...settings.academy.participation, enabled } } })
@@ -157,9 +171,28 @@ export function AcademyPage() {
         </Card>
       </Section>
 
+      {arrivals.length > 0 && children.length > 0 && (
+        <Section
+          title="Who is this?"
+          hint="They have played at the Academy on your wall. Say which child it is, and what they play comes here each time the boat comes home."
+        >
+          <Rows>
+            {arrivals.map((arrival) => (
+              <Row
+                key={arrival.playerId}
+                title={`Somebody who chose ${pictureOf(arrival)}`}
+                detail={`Last here ${new Date(arrival.lastSeenAt).toLocaleDateString()}`}
+                onClick={() => setNaming(arrival)}
+                testId={`academy-arrival-${arrival.picture}`}
+              />
+            ))}
+          </Rows>
+        </Section>
+      )}
+
       <Section
         title="Bringing progress here"
-        hint="Optional. In the Academy’s grown-ups’ area, export a player; then add that file here for the child it belongs to."
+        hint="Optional. With the boat: on the wall, sail to the Academy, open Grown-ups there, and switch on “Tell our home screen what was played”. Or by hand: save a copy of a player there, and add that file here for the child it belongs to."
       >
         {children.length === 0 ? (
           <Card>Add a child first.</Card>
@@ -187,7 +220,84 @@ export function AcademyPage() {
         )}
       </Section>
       {open && <AcademyChild child={open} onClose={() => setOpen(null)} />}
+      {naming && (
+        <WhoIsThis
+          arrival={naming}
+          // A child has one player, so those who have theirs already are not offered.
+          children={children.filter((child) => !links.some((link) => link.profileId === child.id))}
+          onClose={() => setNaming(null)}
+        />
+      )}
     </>
+  );
+}
+
+/** What HOMEBASE keeps of a child's play, in the same words wherever a parent is asked to say yes to it. */
+function WhatIsKept() {
+  return (
+    <p>
+      <strong>What is kept:</strong> for each activity, which island, the day, whether it was finished, and
+      how many tries were on their own or with help. <strong>Not kept:</strong> answers, scores, times, or the
+      name typed in the Academy.
+    </p>
+  );
+}
+
+/** A parent says which child an Academy player is, and yes to keeping what they play. */
+function WhoIsThis({
+  arrival,
+  children,
+  onClose,
+}: {
+  arrival: AcademyArrival;
+  children: Profile[];
+  onClose: () => void;
+}) {
+  const parent = useParent();
+  const toast = useToast();
+  const [who, setWho] = useState<Profile | null>(null);
+  const [busy, setBusy] = useState(false);
+  return (
+    <Sheet title={`Who chose ${pictureOf(arrival)}?`} onClose={onClose} testId="academy-naming">
+      {children.length === 0 ? (
+        <p>
+          Every child here already has their own Academy player. To change one, open the child below and
+          disconnect it first.
+        </p>
+      ) : (
+        <Stack>
+          <Segmented
+            label="This is"
+            options={children.map((child) => ({ value: child.id, label: child.nickname }))}
+            value={who?.id ?? ''}
+            onChange={(id) => setWho(children.find((child) => child.id === id) ?? null)}
+            testId="academy-naming-who"
+          />
+          <WhatIsKept />
+          <Button
+            tone="primary"
+            busy={busy}
+            disabled={!who}
+            testId="academy-naming-save"
+            onClick={async () => {
+              if (!who) return;
+              setBusy(true);
+              const ok = await parent.ask('academy.link', {
+                profileId: who.id,
+                playerId: arrival.playerId,
+                consent: true,
+              });
+              setBusy(false);
+              if (!ok) return;
+              toast(`Saved. The next trip brings the last two weeks for ${who.nickname}.`);
+              onClose();
+            }}
+          >
+            {who ? `Yes, keep this for ${who.nickname}` : 'Choose a child'}
+          </Button>
+        </Stack>
+      )}
+    </Sheet>
   );
 }
 
@@ -235,11 +345,12 @@ function AcademyChild({ child, onClose }: { child: Profile; onClose: () => void 
         setProblem(ACADEMY_PROBLEM_TEXT[checked.reason]);
         return;
       }
-      const reply = await api<ImportResult>('POST', '/academy/import', {
-        profileId: child.id,
-        consent: true,
-        file: parsed,
-      });
+      const reply = await api<ImportResult>(
+        'POST',
+        '/academy/import',
+        { profileId: child.id, consent: true, file: parsed },
+        { waitMs: LONG_WAIT_MS },
+      );
       setResult(reply);
       await store.sync();
     } catch (error) {
@@ -274,11 +385,7 @@ function AcademyChild({ child, onClose }: { child: Profile; onClose: () => void 
       {guardian && (
         <Card>
           <Stack gap="s">
-            <p>
-              <strong>What is kept:</strong> for each activity, which island, the day, whether it was
-              finished, and how many tries were on their own or with help. <strong>Not kept:</strong> answers,
-              scores, times, or the name typed in the Academy.
-            </p>
+            <WhatIsKept />
             <Toggle
               label={`Yes, keep this for ${child.nickname}`}
               checked={consent}

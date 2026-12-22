@@ -156,6 +156,20 @@ export const AVATARS = {
   turtle: pic('Turtle', 'Turtle'),
 } as const satisfies Record<string, PictureInfo>;
 
+/**
+ * What is known about a picture, by name — safely, for a name that came from somewhere else. A wall stays open for
+ * weeks while the server is brought up to date, so it can be sent a picture it has not heard of yet. It then has a
+ * plain stand-in to draw and nothing to say, which is a great deal better than a wall that has gone blank.
+ */
+const UNKNOWN: PictureInfo = pic('A picture', '');
+const infoIn = (sheet: Readonly<Record<string, PictureInfo>>, id: string): PictureInfo =>
+  (Object.hasOwn(sheet, id) ? sheet[id] : undefined) ?? UNKNOWN;
+export const actionInfo = (id: string): PictureInfo => infoIn(ACTION_PICTURES, id);
+export const rewardInfo = (id: string): PictureInfo => infoIn(REWARD_PICTURES, id);
+export const shoppingInfo = (id: string): PictureInfo => infoIn(SHOPPING_PICTURES, id);
+export const dayInfo = (id: string): PictureInfo => infoIn(DAY_PICTURES, id);
+export const avatarInfo = (id: string): PictureInfo => infoIn(AVATARS, id);
+
 export type ActionPictureId = keyof typeof ACTION_PICTURES;
 export type RewardPictureId = keyof typeof REWARD_PICTURES;
 export type ShoppingPictureId = keyof typeof SHOPPING_PICTURES;

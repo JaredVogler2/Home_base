@@ -36,6 +36,14 @@ export function isBadgeId(value: unknown): value is BadgeId {
   return typeof value === 'string' && Object.hasOwn(BADGES, value);
 }
 
+/**
+ * What is said for a badge, by name. A server newer than this copy of the app may give a badge it has not heard
+ * of; that is still something to be glad about, and never a reason to draw nothing at all.
+ */
+export function badgeInfo(id: string): BadgeInfo {
+  return isBadgeId(id) ? BADGES[id] : { label: 'A new badge', say: 'A new badge!' };
+}
+
 /** What has added up for one child, from the household's own records. */
 export interface BadgeCounts {
   /** Stars ever earned. */

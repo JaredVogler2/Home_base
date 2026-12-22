@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { ACTION_PICTURES } from '../../../shared/pictures';
+import { actionInfo } from '../../../shared/pictures';
 import { weekdayOf } from '../../../shared/time';
 import { Backdrop, Boat } from '../../art/house/Backdrop';
 import {
@@ -12,12 +12,13 @@ import {
 } from '../../art/house/rooms';
 import { ActionPicture } from '../../art/pictures';
 import '../../art/house/house.css';
-import { Face, Guide, KeyGlyph, Label, RoundButton, SpeakerGlyph } from '../chrome/chrome';
+import { CalendarGlyph, Face, Guide, KeyGlyph, Label, RoundButton, SpeakerGlyph } from '../chrome/chrome';
 import { useWall, type Scene } from '../context';
 import { basketOf, boardOf, childrenOf, clockOf, starsOf, waitingRedemptions } from '../derive';
+import { useFamilyCalendar } from '../familyCalendar';
 import type { SkyLook } from '../sky';
 import styles from './Home.module.css';
-import { place, type Box, type RoomId } from './layout';
+import { overlaps, place, type Box, type RoomId } from './layout';
 
 /**
  * HOME: the house.
@@ -62,6 +63,7 @@ export function Home({ look }: { look: SkyLook }) {
   const resting = !academy.enabled || !academy.url;
   const guideName = view.household.settings.guideName;
   const wear = wall.wear;
+  const openFamilyCalendar = useFamilyCalendar();
 
   const open = (room: RoomId) => {
     wall.sound('open');
@@ -76,6 +78,8 @@ export function Home({ look }: { look: SkyLook }) {
     w: faces.size,
     h: faces.size,
   });
+  // A very large family's faces take the whole path. The calendar room has the same button.
+  const crowded = children.some((_, index) => overlaps(faceBox(index), layout.familyCalendar));
 
   return (
     <div className={styles.home} data-testid="scene-home">
@@ -244,15 +248,26 @@ export function Home({ look }: { look: SkyLook }) {
           type="button"
           className={styles.wear}
           style={place(layout, layout.wear)}
-          aria-label={`For going out today: ${ACTION_PICTURES[wear].label}`}
+          aria-label={`For going out today: ${actionInfo(wear).label}`}
           data-testid="wear"
           onClick={() => {
             wall.sound('tap');
-            wall.tell(ACTION_PICTURES[wear].say, 'point');
+            wall.tell(actionInfo(wear).say, 'point');
           }}
         >
           <ActionPicture id={wear} />
         </button>
+      )}
+      {openFamilyCalendar && !crowded && (
+        <RoundButton
+          label="Open the family calendar"
+          tone="paper"
+          style={{ position: 'absolute', ...place(layout, layout.familyCalendar) }}
+          onTap={openFamilyCalendar}
+          testId="family-calendar"
+        >
+          <CalendarGlyph />
+        </RoundButton>
       )}
       <RoundButton
         label="Say it again"

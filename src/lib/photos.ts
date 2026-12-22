@@ -1,3 +1,5 @@
+import { LONG_WAIT_MS } from '../sync/api';
+
 /**
  * Getting a family photo from a parent's phone to the wall.
  *
@@ -91,10 +93,20 @@ async function failure(response: Response): Promise<Error> {
 
 async function send(path: string, init: RequestInit): Promise<void> {
   let response: Response;
+  // An upload whose connection has died is given up, not waited on for ever.
+  const given = new AbortController();
+  const timer = setTimeout(() => given.abort(), LONG_WAIT_MS);
   try {
-    response = await fetch(`/api${path}`, { credentials: 'same-origin', cache: 'no-store', ...init });
+    response = await fetch(`/api${path}`, {
+      credentials: 'same-origin',
+      cache: 'no-store',
+      signal: given.signal,
+      ...init,
+    });
   } catch {
     throw new Error('HOMEBASE cannot reach the server just now. The photo was not sent.');
+  } finally {
+    clearTimeout(timer);
   }
   if (!response.ok) throw await failure(response);
 }

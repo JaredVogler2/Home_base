@@ -1,9 +1,9 @@
 # Test results
 
 What was run, what it showed, and what no test here can show. Everything on this page was run on
-2026-11-26 in a Linux container (Node 22.23, headless Chromium from Playwright 1.63, PostgreSQL 16.15), against
-the made-up Maple Street family, and again on GitHub's machines by CI (PostgreSQL 17, Chromium and WebKit).
-**Nothing on this page was run on the real display, on an iPhone, on Vercel, or against a hosted database** —
+2026-12-22 in a Linux container (Node 22, headless Chromium, PostgreSQL 16), but for what says otherwise, against
+the made-up Maple Street family. CI runs it all again on GitHub's machines (PostgreSQL 17, Chromium and WebKit).
+**Nothing on this page was run on the real display, on an iPhone, on Vercel, or against a hosted database**:
 those are listed at the end.
 
 ## Summary
@@ -11,18 +11,18 @@ those are listed at the end.
 | What | Command | Result |
 | --- | --- | --- |
 | Formatting, lint, types | `npm run format:check`, `npm run lint`, `npm run typecheck` | Clean |
-| Unit and integration tests, built-in database | `npm test` | **493 passed**, 1 skipped (38 files) |
-| Server tests on real PostgreSQL 16 | `npm run test:pg` | **284 passed** (24 files), including backup and restore. An earlier state of the suite was also run on a brand-new server, which is how the first problem below was reproduced |
+| Unit and integration tests, built-in database | `npm test` | **531 passed**, 4 skipped (44 files). Three of the four hold our copy of the Academy's checksum to the Academy's own source, and run where that is checked out too: they pass |
+| Server tests on real PostgreSQL 16 | `npm run test:pg` | **291 passed** (24 files), including backup and restore. An earlier state of the suite was also run on a brand-new server, which is how the first problem below was reproduced |
 | Production build | `npm run build` | Built: 1.4 MB on disk, 44 files in the offline shell |
-| Browser tests, four screen sizes, Chromium | `npm run test:e2e` | **38 passed**, 1 skipped (needs a built app) |
-| The skipped one, against the built app | `E2E_SERVER=production npx playwright test e2e/offline.spec.ts` | **2 passed** (and 6 of 6 when repeated three times, earlier) |
-| The phone's browser tests again in WebKit (Safari's engine) | CI only: `E2E_WEBKIT=1 npx playwright test --project=phone-webkit` | **All passed** on GitHub, from the first run (11 of 11 then; 12 now) |
+| Browser tests, four screen sizes, Chromium | `npm run test:e2e` | **47 passed**, 1 skipped (needs a built app) |
+| The skipped one, against the built app | `E2E_SERVER=production npx playwright test e2e/offline.spec.ts` | **2 passed**, and `e2e/unattended.spec.ts` against the built app too (5) |
+| The phone's browser tests again in WebKit (Safari's engine) | CI only: `E2E_WEBKIT=1 npx playwright test --project=phone-webkit` | **All passed** on GitHub, from the first run (11 of 11 then; 14 now, the newest not run there yet) |
 | A deployment, checked from outside | `npm run verify:deployment -- http://127.0.0.1:4173` | 23 checks, "All as it should be" |
 | The wall, measured | `npm run measure` | Table below |
 | Known problems in what ships | `npm audit --omit=dev --audit-level=high` | None found |
 | Continuous integration on GitHub | `.github/workflows/ci.yml` | **All five jobs pass**: lint, types, tests and build; server tests on PostgreSQL 17; browser tests; the phone's tests in WebKit; the dependency check |
 
-The one skipped unit test is the backup-and-restore test, which needs a real PostgreSQL and runs under
+The fourth skipped unit test is the backup-and-restore test, which needs a real PostgreSQL and runs under
 `npm run test:pg`.
 
 ## What the tests are
@@ -45,7 +45,7 @@ holds, and a network that reaches nothing — and talks to it over HTTP as phone
 | `tests/server/routine-timing.test.ts` | 11 | Where a routine tends to wait: nothing said from fewer than three goes, the middle go, a go set aside left out, about the routine and never a child |
 | `tests/server/health.test.ts` | 7 | How the connections have been: a weather outage noted once, a refused or failed request by screen and part of the house, nothing a family typed, parents only |
 | `tests/server/media.test.ts` | 13 | Photos: only real JPEG or WebP, size and count limits, a household's space, who may add and who may see |
-| `tests/server/academy.test.ts` | 15 | Bringing in an Academy export: consent, checksum, limits, one child, never twice |
+| `tests/server/academy.test.ts` | 22 | Bringing in an Academy export: consent, checksum, limits, one child, never twice. What comes home with the boat: nothing kept of anybody a parent has not named, stars by the family's own rules, nothing twice, anything else turned away |
 | `tests/server/weather.test.ts`, `weather-codes.test.ts` | 30 | The weather: only when switched on, only a rounded position sent, failures handled, both services' answers read |
 | `tests/server/ai.test.ts`, `ai-units.test.ts` | 52 | The planning helper: off by default, what is sent, spending limits, what can come of a reply, both providers' request shapes (faked) |
 | `tests/server/badges.test.ts` | 4 | Keepsakes: given once, kept for good |
@@ -53,9 +53,9 @@ holds, and a network that reaches nothing — and talks to it over HTTP as phone
 | `tests/server/optimistic.test.ts` | 8 | What a screen shows the instant something is tapped agrees with what the server then says — and about stars is behind, never ahead |
 | `tests/server/demo.test.ts`, `cron.test.ts`, `log.test.ts` | 12 | The made-up family; the daily nudge; nothing a family typed in the server's log |
 | `tests/server/backup.test.ts` | 1 | `pg_dump` and restore into an empty database: the same household (PostgreSQL only) |
-| `tests/shared/*.test.ts` | 54 | Colour and sky, deployment and CI configuration, Academy export format, safety words, badges, the plan's fairness sums, code boundaries, migrating beside another database, ids made where a browser withholds its own |
+| `tests/shared/*.test.ts` | 63 | Colour and sky, deployment and CI configuration, Academy export format, safety words, badges, the plan's fairness sums, code boundaries, migrating beside another database, ids made where a browser withholds its own, the name of an app on the display |
 | `tests/client/pictures.test.tsx` | 129 | Every drawing a parent can choose exists and draws cleanly: no broken number, no words inside a picture, none too heavy |
-| `tests/client/*` (the rest) | 27 | ZIP lookup; photo shrinking; the wall's helpers (what to wear, glad tidings, whether the display keeps up); the gentle timer |
+| `tests/client/*` (the rest) | 52 | ZIP lookup; photo shrinking; the wall's helpers (what to wear, glad tidings, whether the display keeps up); the gentle timer; the trip to the Academy and back; the button to the display's calendar; a wall that notices nobody is there, gives up a request that is never answered, and starts again after a fault |
 
 Browser tests (`e2e/`, Playwright, each starting its own server with an in-memory database):
 
@@ -67,10 +67,12 @@ Browser tests (`e2e/`, Playwright, each starting its own server with an in-memor
 | `pairing.spec.ts` | A fresh wall shows a code, a parent claims it, it becomes the house; switched off, the code comes back |
 | `shopping.spec.ts` | Two phones and the wall keep one list; a child asks by picture; favourites kept, put back with one tap, taken off the shelf |
 | `child-day.spec.ts` | A routine one picture at a time — now and next, a hand asked for, a tap taken back, "All done!" that stays; an extra on the board is marked as a choice and "not today" to it costs nothing |
-| `records.spec.ts` | Academy progress brought in from a file, only after a yes; History's account of each routine and of what a child is saving for; a wrong line of the day-by-day record forgotten |
+| `records.spec.ts` | Academy progress brought in from a file, only after a yes; what comes home with the boat, once a parent has said who it is, and never counted twice; History's account of each routine and of what a child is saving for; a wrong line of the day-by-day record forgotten |
 | `connections.spec.ts` | What is off is said without alarm; a refused request is counted and told by screen and part of the house, never by what it said |
 | `offline.spec.ts` | A mission finished with no signal is kept, survives a reload and is sent exactly once; a reload with no signal still draws the house |
+| `unattended.spec.ts` | The wall left to itself: a picture it has never heard of, a room it cannot draw, a page it cannot draw at all, a request that is never answered, a timer nobody stops |
 | `motion.spec.ts` | Reduced motion, calm mode and quiet hours leave nothing animating; a wall nobody can see holds its animations and picks them up again |
+| `family-calendar.spec.ts` | A parent sets up the button that opens the display's own calendar, and takes it away; a tap asks for exactly that app; where nothing opens, the house stays and says so |
 | `layouts.spec.ts` | The house fits, with nothing overlapping, at 1920×1080, 1280×720, an upright tablet and a phone; no grown-ups' page scrolls sideways |
 | `a11y.spec.ts` | axe scans of the wall and the grown-ups' side with no rule switched off; keyboard reaches every room; Escape goes home |
 | `auth.spec.ts` | Sign up, recovery codes shown once, sign out and in, a wrong password, an invitation |

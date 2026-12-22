@@ -1,6 +1,7 @@
 import { eq } from 'drizzle-orm';
 import { hasAccess, type Snapshot, type Viewer, type Wallet } from '../../shared/model.js';
 import { wallets } from '../db/schema.js';
+import { listAcademyArrivals } from './academy.js';
 import { listBadges } from './badges.js';
 import { listGoals, listRedemptions, listRewards } from './bank.js';
 import type { Ctx } from './context.js';
@@ -70,7 +71,10 @@ export async function buildSnapshot(ctx: Ctx, viewer: Viewer): Promise<Snapshot>
     snapshot.milestones = await listMilestones(ctx);
     snapshot.academyLinks = await listAcademyLinks(ctx);
   }
-  if (parent) snapshot.devices = await listDevices(ctx);
+  if (parent) {
+    snapshot.devices = await listDevices(ctx);
+    snapshot.academyArrivals = await listAcademyArrivals(ctx);
+  }
   return snapshot;
 }
 

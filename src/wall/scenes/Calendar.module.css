@@ -90,6 +90,12 @@
 .native h2 {
   font-size: 1.7cqw;
 }
+/* A wide, low button: the way by hand has to fit under it, clear of the controls along the bottom. */
+.open > button {
+  flex-direction: row;
+  width: 100%;
+  gap: 0.6cqw;
+}
 .steps {
   list-style: none;
   margin: 0;
@@ -141,8 +147,29 @@
 :global([data-shape='tall']) .native h2 {
   font-size: 4.4cqw;
 }
+:global([data-shape='tall']) .native {
+  gap: 2cqw;
+}
+:global([data-shape='tall']) .native .open > button {
+  gap: 2cqw;
+  padding-block: 0.6cqw 1.4cqw;
+}
+:global([data-shape='tall']) .native .open > button svg {
+  width: 12cqw;
+  height: 12cqw;
+}
+:global([data-shape='tall']) .steps {
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2cqw;
+}
 :global([data-shape='tall']) .steps li {
-  grid-template-columns: 11cqw 1fr;
+  grid-template-columns: 1fr;
+  align-content: start;
+  justify-items: center;
+  text-align: center;
+}
+:global([data-shape='tall']) .steps svg {
+  width: 11cqw;
 }
 :global([data-shape='tall']) .fine {
   font-size: 2.7cqw;
