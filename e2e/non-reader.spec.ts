@@ -196,9 +196,14 @@ test.describe('a non-reader on the wall', { tag: ['@w1080', '@w720'] }, () => {
     const sail = jetty.getByTestId('sail-button');
     await tapControl(page, sail, 'the sail button', big);
     await expect.poll(() => sailedTo.length, { timeout: 5_000 }).toBe(1);
-    expect(sailedTo[0], 'the boat goes to the Academy and takes nothing about the child with it').toBe(
-      academyUrl,
-    );
+    // What a server would be sent is the address and nothing more; what stands after the # is the way home.
+    const sailed = new URL(sailedTo[0]!);
+    expect(sailed.origin + sailed.pathname + sailed.search, 'the boat goes to the Academy').toBe(academyUrl);
+    const brought = [...new URLSearchParams(sailed.hash.slice(1)).keys()];
+    expect(
+      brought.every((key) => key === 'back' || key === 'trip'),
+      `and takes nothing about the child with it (${brought.join(', ')})`,
+    ).toBe(true);
     await context.unroute(`${new URL(academyUrl).origin}/**`);
     await expect(jetty).toBeVisible();
 

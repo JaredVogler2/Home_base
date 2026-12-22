@@ -75,7 +75,7 @@ export function AcademyPage() {
             />
             <Field
               label="The Academy’s address"
-              hint="Only an https address this HOMEBASE has been told to trust is accepted, and nothing is added to it: no names, no tokens."
+              hint="Only an https address this HOMEBASE has been told to trust is accepted. The boat adds the way back to this wall and nothing about a child."
             >
               <Line>
                 <div style={{ flex: 1, minWidth: 200 }}>
@@ -107,9 +107,8 @@ export function AcademyPage() {
               </Line>
             </Field>
             <p className={styles.itemNote}>
-              Coming home: the Academy is its own site, so HOMEBASE cannot put a button inside it. On the
-              wall, swipe up from the bottom edge and tap back, or see the device guide for a one-tap way
-              home.
+              Coming home: the Academy shows a picture of a house at the top of the screen, which leads back
+              here, and comes back by itself when nobody has touched it for five minutes.
             </p>
           </Stack>
         </Card>

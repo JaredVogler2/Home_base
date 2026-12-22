@@ -3,6 +3,7 @@ import { checkAcademyUrl } from '../../../shared/settings';
 import { Boat } from '../../art/house/Backdrop';
 import { P } from '../../art/palette';
 import { useWall } from '../context';
+import { setOff } from '../trip';
 import type { Box } from '../home/layout';
 import { BigButton } from './bits';
 import { Frame } from './Frame';
@@ -13,26 +14,11 @@ import styles from './Academy.module.css';
  *
  * The Academy is its own place, on its own address, with its own saved games; HOMEBASE does not reach into it.
  * This room is the jetty: one big boat to tap, which takes the whole screen there. Nothing about the child goes
- * with it — no name, no token, nothing in the address.
+ * with it — no name, no token. What does go is where the wall is, so that the Academy can show a picture of a
+ * house that leads back here, and bring the screen back by itself when nobody is there any more (see ../trip).
  *
- * Coming back is the browser's "back", or opening HOMEBASE again: the Academy has no door of its own that
- * leads here (that would be a change to the Academy, which is its owner's to make). The room says so plainly,
- * in pictures for the child and in words for the grown-up.
+ * An Academy from before it could do that shows no house; the browser's own way back works as it always did.
  */
-
-const LEFT_KEY = 'homebase.left-for-academy';
-
-/** True once, just after coming back from the Academy. */
-export function cameBackFromAcademy(): boolean {
-  try {
-    const left = window.sessionStorage.getItem(LEFT_KEY);
-    if (!left) return false;
-    window.sessionStorage.removeItem(LEFT_KEY);
-    return Date.now() - Number(left) < 6 * 60 * 60 * 1000;
-  } catch {
-    return false;
-  }
-}
 
 export function Academy({ origin }: { origin: Box | null }) {
   const wall = useWall();
@@ -54,15 +40,13 @@ export function Academy({ origin }: { origin: Box | null }) {
   const sail = () => {
     if (!url || leaving) return;
     setLeaving(true);
+    // The browser's own way back can bring this very page back as it was left. The boat is at the jetty again.
+    window.addEventListener('pageshow', () => setLeaving(false), { once: true });
     wall.sound('open');
     wall.tell('Off we go! See you when you come back.', 'wave');
-    try {
-      window.sessionStorage.setItem(LEFT_KEY, String(Date.now()));
-    } catch {
-      // No storage: the welcome back is skipped, nothing else changes.
-    }
+    const address = setOff(url);
     // A moment for the boat to set off, then the whole screen goes to the Academy.
-    window.setTimeout(() => window.location.assign(url), wall.still ? 300 : 1100);
+    window.setTimeout(() => window.location.assign(address), wall.still ? 300 : 1100);
   };
 
   return (
@@ -120,9 +104,7 @@ export function Academy({ origin }: { origin: Box | null }) {
                 />
                 <path d="M30 48 V74 Q30 78 34 78 H66 Q70 78 70 74 V48" fill={P.ink} />
               </svg>
-              <span>
-                To come home: swipe up from the bottom of the screen and tap ◁ Back, or open HOMEBASE again.
-              </span>
+              <span>To come home, tap the little house at the top of the Academy.</span>
             </p>
           </div>
         ) : (

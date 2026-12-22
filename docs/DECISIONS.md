@@ -165,16 +165,18 @@ readers, a line of words.
 ## 12. The Training Academy is visited, not embedded
 
 **Chosen.** The boat on the pond navigates the whole window to the Academy's own address — an https address on a
-server-side allow-list, with nothing added to it. Progress comes back only if a parent exports a player from
+server-side allow-list. After a `#`, which no server is sent, stand the way back to the wall and a number made up
+for the trip; nothing about the child. Progress comes back only if a parent exports a player from
 the Academy and imports the file here, with consent, for one child (`docs/integrations/ACADEMY.md`).
 
 **Why not an iframe.** The Academy's hosting configuration sends `X-Frame-Options: DENY`; and a frame would not
 share its storage anyway. **Why not live sync.** It needs a change to the Academy's repository, which was not
 authorised. A proposal for it is written down, not built.
 
-**What it costs.** Coming home from the Academy is the display's own "back" (or a kiosk browser's home button):
-HOMEBASE cannot put a button inside another site. This is a real limitation for a three-year-old and is the
-first thing to try on the real device.
+**Coming home.** HOMEBASE cannot put a button inside another site. For the first weeks that meant the display's own
+"back", which a three-year-old cannot be expected to find. In December 2026 the owner asked for the trip to be
+mended on both sides: the Academy now shows a picture of a house when the boat has brought somebody, asks who is
+playing each time, and comes back by itself after five minutes with nobody there.
 
 ## 13. The calendar stays in the display's own Calendar Mode
 

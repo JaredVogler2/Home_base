@@ -17,22 +17,32 @@ closer link could look like one day (Phase B, a proposal only), and what has and
   allowed, so nothing about a child can ride along in the address. The server refuses anything else, and the wall
   checks it again before a tap goes anywhere.
 - On the wall, the Academy room is one big boat. Tapping it navigates the whole screen to that address
-  (`window.location.assign`, in `src/wall/scenes/Academy.tsx`). There is no iframe, no shared storage, no token
-  and no message passing.
+  (`window.location.assign`, in `src/wall/scenes/Academy.tsx`). There is no iframe and no shared storage, and
+  nothing about the child goes along.
+- The boat adds two things after a `#`, where no server is ever sent them (`src/wall/trip.ts`): `back`, the
+  address of this wall, and `trip`, a number made up for this one trip.
 - The Academy cannot be framed even if we wanted to: its hosting config (`vercel.json` in the Academy repository)
   sends `X-Frame-Options: DENY` and `Content-Security-Policy: … frame-ancestors 'none'` on every path. It also sends
   `Referrer-Policy: no-referrer` and `Cross-Origin-Opener-Policy: same-origin`.
 
 ### Coming back
 
-HOMEBASE cannot drive the other site, so it cannot bring a child back by itself. Today a child comes back by:
+HOMEBASE cannot put a button inside another site, so the Academy has one of its own (`src/app/house.ts` in the
+Academy's repository). Opened by the boat, the Academy:
 
-- the browser's back button or gesture, or
-- a grown-up opening HOMEBASE again (a home-screen icon, a bookmark, or the wall's kiosk app restarting).
+- begins at its front door, "Who is playing?", even if somebody else played in the same tab just before, so that
+  one child's play is never saved under another's picture;
+- shows a picture of a house at the top of the screen, which leads back to the address it was given;
+- goes back by itself when nobody has touched it for five minutes, so the wall is not left standing at the
+  Academy all night.
 
-The Academy has no "back to HOMEBASE" button. Adding one would be a change to the Academy, which is for its owner
-to decide. When the wall loads again soon after leaving, it notices (a timestamp in `sessionStorage`, kept for six
-hours) and greets the child.
+It comes back to `/wall#trip=…` with the number it was given. The wall greets the child if a trip is remembered (in
+`localStorage`, for six hours), however they came back, and takes the `#` off the address.
+
+The Academy accepts an `https` address, or a plain `http` one that is inside a home (`localhost`, `192.168.…`,
+`….local`), and shows no house for anything else. Opened any other way, it shows no house either. An Academy from
+before this change ignores what stands after the `#`; the browser's own back button or gesture still works, as does
+opening HOMEBASE again.
 
 ### Bringing Academy progress into HOMEBASE (the import)
 

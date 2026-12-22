@@ -18,12 +18,12 @@ import { Tour, tourSeen } from './home/Tour';
 import type { Box } from './home/layout';
 import { keepsUp, sampleFrames } from './pace';
 import { Pair } from './Pair';
-import { cameBackFromAcademy } from './scenes/Academy';
 import { Scenes } from './scenes/Scenes';
 import { lookOfSky } from './sky';
 import { configureSound, play, unlockSound, type Sound } from './sound';
 import { configureVoice, hush, say } from './speech';
 import { Stage, useLayout } from './Stage';
+import { cameHome } from './trip';
 import styles from './Wall.module.css';
 
 /**
@@ -322,7 +322,7 @@ function Watcher({ view, onFirstVisit }: { view: Snapshot; onFirstVisit: () => v
   const before = useRef<Snapshot | null>(null);
 
   useEffect(() => {
-    if (cameBackFromAcademy()) wall.tell('Welcome home!', 'wave');
+    if (cameHome()) wall.tell('Welcome home!', 'wave');
     else if (!tourSeen() && !wall.quiet) onFirstVisit();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

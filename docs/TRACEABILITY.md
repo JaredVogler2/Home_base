@@ -53,7 +53,7 @@ sentences (one row per separately testable promise), which is why there are more
 | 04 Quest | 30 | 24 | 5 | 0 | 0 | 0 | 0 | 1 | 0 |
 | 05 Bank | 28 | 25 | 3 | 0 | 0 | 0 | 0 | 0 | 0 |
 | 06 Routines | 21 | 16 | 4 | 0 | 0 | 0 | 0 | 1 | 0 |
-| 07 Academy | 20 | 12 | 4 | 0 | 0 | 1 | 0 | 2 | 1 |
+| 07 Academy | 20 | 13 | 4 | 0 | 0 | 1 | 0 | 2 | 0 |
 | 08 Calendar | 17 | 2 | 5 | 0 | 5 | 1 | 0 | 3 | 1 |
 | 09 Memories | 20 | 9 | 4 | 0 | 4 | 0 | 0 | 3 | 0 |
 | 10 To buy | 34 | 22 | 6 | 1 | 2 | 0 | 0 | 2 | 1 |
@@ -61,15 +61,15 @@ sentences (one row per separately testable promise), which is why there are more
 | 12 AI copilot | 29 | 17 | 2 | 3 | 0 | 1 | 1 | 5 | 0 |
 | 13 Deployment, device | 40 | 25 | 4 | 2 | 5 | 3 | 1 | 0 | 0 |
 | 14 Quality and release | 33 | 19 | 4 | 1 | 1 | 2 | 0 | 6 | 0 |
-| **Total** | **424** | **279** | **70** | **9** | **21** | **13** | **6** | **23** | **3** |
+| **Total** | **424** | **280** | **70** | **9** | **21** | **13** | **6** | **23** | **2** |
 
 ## What is not done
 
 Most important first, by how hard the brief leaned on it. "Undocumented" means no document other than this one
 says it is missing.
 
-1. **Coming home from the Academy without help** (07). Not possible as a web page: HOMEBASE cannot put a button
-   inside another site, so return is Android's back gesture or a kiosk app (DECISIONS §12; DEVICE-CHECKLIST G3).
+1. **Coming home from the Academy** (07) works by a picture of a house in the Academy itself, since December 2026
+   (07.6). It has been tried in browsers and not on the display (DEVICE-CHECKLIST G3).
 2. **No child has used it** (02, 14). The non-reader journey is proven by a headless browser only; the trial is
    written down as pending (DEVICE-CHECKLIST §I). Taps are counted from browser journeys (TEST_RESULTS "Fewest
    taps"); a real child's time is not measured.
@@ -359,9 +359,9 @@ extras ribbon, the Academy import page and History.
 | 07.3 | Prominent animated schoolhouse/boat tile | verified | `room-academy` in `non-reader.spec.ts` |
 | 07.4 | Parent-configurable allow-listed HTTPS URL | verified | `isolation.test.ts`: `will not let settings be bent into something else` |
 | 07.5 | One-tap launch | verified | `non-reader.spec.ts` step 6 (`sail-button`) |
-| 07.6 | Predictable return without Android settings or browser navigation | not possible | A web page cannot put a way home inside another site; return is the back gesture or a kiosk app (DECISIONS §12; DEVICE-CHECKLIST G3) |
+| 07.6 | Predictable return without Android settings or browser navigation | verified | `trip.test.ts`: `welcomes a child home once, and leaves nothing in the address`; in the Academy's repository `e2e/house.spec.ts`: `asks who is playing, shows the house, and goes back to it`, `goes back by itself when nobody has touched it for five minutes`. On the display: DEVICE-CHECKLIST G3 |
 | 07.7 | Top-level navigation preferred; iframe only if genuinely supported | verified | `window.location.assign` in `Academy.tsx`; the Academy sends `X-Frame-Options: DENY` (ACADEMY.md) |
-| 07.8 | No session tokens in query strings | verified | `non-reader.spec.ts` asserts the request is exactly the configured address; `checkAcademyUrl` refuses queries |
+| 07.8 | No session tokens in query strings | verified | `non-reader.spec.ts` asserts the address asked for is exactly the configured one, and that only `back` and `trip` stand after its `#`; `checkAcademyUrl` refuses queries |
 | 07.9 | Preserve Academy's local mode and standalone deployment | built, not tested here | Nothing in this repo changes it |
 | 07.10 | Phase B live progress adapter (optional, with permission) | not built | Documented as a proposal: ACADEMY.md "Phase B" |
 | 07.11 | Parent-mediated export/import fallback; explicit deletion and disconnect | verified | `academy.test.ts`: `links the child, keeps a total per sitting, and gives no stars unless asked to`; `deletes the link and the sittings, and leaves every star where it is`; the page itself in a browser: `e2e/records.spec.ts`: `Academy progress is brought in from a file, only after a yes, and a wrong file is turned away` |

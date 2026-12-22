@@ -122,7 +122,9 @@ the pictures you choose for each day.
 | --- | --- | --- |
 | G1 | *Family → Training Academy*: save the Academy's address, switch "The boat sails" on | |
 | G2 | On the wall, tap the boat, then "Sail to the Academy" | The Academy opens in the same window | |
-| G3 | **Coming home** — the thing most likely to need help. Try: the swipe-up navigation bar's Back; in an installed web app, the bar naming the other site and its close button; in Fully Kiosk, its home gesture or "Reload on idle" | Which one can your child do alone? | |
+| G3 | **Coming home**: tap the picture of a house at the top left of the Academy | HOMEBASE is back on the whole screen, and Tock says "Welcome home!" | |
+| G3a | Sail there, choose a picture, and leave it alone for a little over five minutes | It comes home by itself | |
+| G3b | One child plays and comes home; another sails | The Academy asks who is playing | |
 | G4 | Does the Academy keep its own progress on the display between visits? | It should (its own storage) | |
 | G5 | Sound in the Academy after coming from HOMEBASE | |
 
