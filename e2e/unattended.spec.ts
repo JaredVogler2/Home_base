@@ -72,7 +72,14 @@ test.describe('the wall, left to itself', { tag: '@w1080' }, () => {
     // lets go of that and asks afresh.
     await page.clock.runFor(4_000);
     await expect(page.getByTestId('resting')).toBeVisible();
-    await expect.poll(() => page.evaluate(() => window.sessionStorage.getItem('homebase.falls'))).toBe('2');
+    await expect
+      .poll(() =>
+        page
+          .evaluate(() => window.sessionStorage.getItem('homebase.falls'))
+          // Asked at the very moment it is starting again, the page has no answer. It is asked once more.
+          .catch(() => null),
+      )
+      .toBe('2');
     await page.clock.runFor(16_000);
     await expect(page.getByTestId('scene-home'), 'without anybody touching it').toBeVisible({
       timeout: 15_000,
@@ -83,18 +90,22 @@ test.describe('the wall, left to itself', { tag: '@w1080' }, () => {
     await page.clock.install();
     await openWall(page, '16:30');
     let asked = 0;
+    let dead = true;
     await page.route('**/api/sync**', async (route) => {
       asked += 1;
-      if (asked > 1) await route.continue();
-      // The first is left hanging: a connection that died without saying so.
+      // Left hanging: a connection that died without saying so. It stays dead until the test has seen what it came
+      // to see, so that a slow machine cannot have the wall back in touch before anybody has looked.
+      if (!dead) await route.continue();
     });
     await page.clock.runFor(5_000);
     await expect.poll(() => asked).toBe(1);
-    await page.clock.runFor(21_000);
+    // Twenty seconds until it is given up, and a moment before the next one goes.
+    await page.clock.runFor(23_000);
+    await expect.poll(() => asked, 'the next one goes').toBeGreaterThan(1);
     await expect(page.getByTestId('status')).toHaveAttribute('data-state', 'offline');
-    await page.clock.runFor(5_000);
-    await expect.poll(() => asked).toBeGreaterThan(1);
-    await expect(page.getByTestId('status')).toHaveCount(0);
+    dead = false;
+    await page.clock.runFor(26_000);
+    await expect(page.getByTestId('status'), 'back in touch').toHaveCount(0);
   });
 
   test('a running timer keeps its room open until it is full; then the wall goes home as ever', async ({
