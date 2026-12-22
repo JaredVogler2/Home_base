@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { newId } from '../../../shared/ids';
 import type { ChecklistStep, SkipPolicy, TaskKind, TaskTemplate, Verification } from '../../../shared/model';
-import { ACTION_PICTURES, type ActionPictureId } from '../../../shared/pictures';
+import { ACTION_PICTURES, actionInfo, type ActionPictureId } from '../../../shared/pictures';
 import { hazardsIn } from '../../../shared/safety';
 import type { Schedule } from '../../../shared/schedule';
 import { ActionPicture } from '../../art/pictures';
@@ -164,7 +164,7 @@ export function MissionEditor({
               value={title}
               onChange={(event) => setTitle(event.target.value)}
               maxLength={60}
-              placeholder={ACTION_PICTURES[picture].label}
+              placeholder={actionInfo(picture).label}
               testId="mission-title"
             />
           </Field>
@@ -172,7 +172,7 @@ export function MissionEditor({
       </Line>
       <Field
         label="What the guide says (optional)"
-        hint={`Left empty, he says: “${ACTION_PICTURES[picture].say}”`}
+        hint={`Left empty, he says: “${actionInfo(picture).say}”`}
       >
         <TextInput value={say} onChange={(event) => setSay(event.target.value)} maxLength={120} />
       </Field>

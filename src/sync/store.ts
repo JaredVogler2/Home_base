@@ -41,6 +41,12 @@ const PACE_MS: Record<Pace, number> = {
 
 const BACKOFF_MS = [2_000, 4_000, 8_000, 16_000, 30_000];
 
+/**
+ * How long one exchange with the server may take before it is given up and tried again. Everything waits behind
+ * it, so this is short; a request sent twice is done once, so giving up on one that was answered costs nothing.
+ */
+const EXCHANGE_WAIT_MS = 20_000;
+
 /** The longest a screen waits for the device to write a request down before showing it anyway. */
 const KEEP_WAIT_MS = 150;
 
@@ -318,16 +324,21 @@ export class SyncStore {
   private async pull(): Promise<void> {
     const have = this.state.snapshot;
     const query = have ? `?since=${have.rev}&access=${have.viewer.access}&today=${have.today}` : '';
-    const snapshot = await api<Snapshot | undefined>('GET', `/sync${query}`);
+    const snapshot = await api<Snapshot | undefined>('GET', `/sync${query}`, undefined, {
+      waitMs: EXCHANGE_WAIT_MS,
+    });
     if (snapshot) this.accept(snapshot);
     else this.set({ online: true, lastContact: this.now(), phase: 'ready' });
   }
 
   private async push(): Promise<void> {
     const batch = this.outbox.slice(0, MAX_OPS_PER_REQUEST);
-    const reply = await api<{ outcomes: OpOutcome[]; snapshot: Snapshot }>('POST', '/sync/ops', {
-      ops: batch,
-    });
+    const reply = await api<{ outcomes: OpOutcome[]; snapshot: Snapshot }>(
+      'POST',
+      '/sync/ops',
+      { ops: batch },
+      { waitMs: EXCHANGE_WAIT_MS },
+    );
     const answered: string[] = [];
     const notices: Notice[] = [];
     for (const outcome of reply.outcomes) {
@@ -409,6 +420,14 @@ export class SyncStore {
     this.set({ phase: 'starting', snapshot: null, view: null, pending: 0, pendingIds: NO_IDS });
     this.failures = 0;
     await this.sync();
+  }
+
+  /**
+   * Forget what the server last said, and nothing else: requests still waiting to be sent stay. For a page that
+   * keeps failing to draw, in case it is the kept copy it cannot draw (src/app/Recovery.tsx).
+   */
+  async forgetSnapshot(): Promise<void> {
+    await this.cache.forgetSnapshot().catch(() => undefined);
   }
 
   async signOut(): Promise<void> {

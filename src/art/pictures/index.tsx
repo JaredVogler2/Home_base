@@ -1,9 +1,13 @@
 import {
   ACTION_PICTURES,
-  AVATARS,
+  actionInfo,
+  avatarInfo,
   DAY_PICTURES,
+  dayInfo,
   REWARD_PICTURES,
+  rewardInfo,
   SHOPPING_PICTURES,
+  shoppingInfo,
   type ActionPictureId,
   type AvatarId,
   type DayPictureId,
@@ -26,7 +30,10 @@ import type { Art } from './kit';
  * no drawing here.
  */
 
-/** Stands in for a drawing that has not been made. It should never be seen: the test above is what prevents it. */
+/**
+ * Stands in for a drawing that is not here: one a newer server knows of and this copy of the app does not yet.
+ * (For a name of the app's own it should never be seen: the test above is what prevents it.)
+ */
 const Missing: Art = () => (
   <>
     <rect x="14" y="14" width="72" height="72" rx="16" fill={P.creamShade} />
@@ -55,7 +62,7 @@ type Shared = Omit<PictureProps, 'children' | 'label'> & {
 export function ActionPicture({ id, labelled, ...rest }: { id: ActionPictureId } & Shared) {
   const Draw = ACTION_ART[id] ?? Missing;
   return (
-    <Picture {...rest} label={labelled ? ACTION_PICTURES[id].label : undefined}>
+    <Picture {...rest} label={labelled ? actionInfo(id).label : undefined}>
       <Draw />
     </Picture>
   );
@@ -64,7 +71,7 @@ export function ActionPicture({ id, labelled, ...rest }: { id: ActionPictureId }
 export function RewardPicture({ id, labelled, ...rest }: { id: RewardPictureId } & Shared) {
   const Draw = REWARD_ART[id] ?? Missing;
   return (
-    <Picture {...rest} label={labelled ? REWARD_PICTURES[id].label : undefined}>
+    <Picture {...rest} label={labelled ? rewardInfo(id).label : undefined}>
       <Draw />
     </Picture>
   );
@@ -73,7 +80,7 @@ export function RewardPicture({ id, labelled, ...rest }: { id: RewardPictureId }
 export function ShoppingPicture({ id, labelled, ...rest }: { id: ShoppingPictureId } & Shared) {
   const Draw = SHOPPING_ART[id] ?? Missing;
   return (
-    <Picture {...rest} label={labelled ? SHOPPING_PICTURES[id].label : undefined}>
+    <Picture {...rest} label={labelled ? shoppingInfo(id).label : undefined}>
       <Draw />
     </Picture>
   );
@@ -82,7 +89,7 @@ export function ShoppingPicture({ id, labelled, ...rest }: { id: ShoppingPicture
 export function DayPicture({ id, labelled, ...rest }: { id: DayPictureId } & Shared) {
   const Draw = DAY_ART[id] ?? Missing;
   return (
-    <Picture {...rest} label={labelled ? DAY_PICTURES[id].label : undefined}>
+    <Picture {...rest} label={labelled ? dayInfo(id).label : undefined}>
       <Draw />
     </Picture>
   );
@@ -91,7 +98,7 @@ export function DayPicture({ id, labelled, ...rest }: { id: DayPictureId } & Sha
 export function Avatar({ id, labelled, ...rest }: { id: AvatarId } & Shared) {
   const Draw = AVATAR_ART[id] ?? Missing;
   return (
-    <Picture {...rest} label={labelled ? AVATARS[id].label : undefined}>
+    <Picture {...rest} label={labelled ? avatarInfo(id).label : undefined}>
       <Draw />
     </Picture>
   );

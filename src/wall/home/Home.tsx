@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { ACTION_PICTURES } from '../../../shared/pictures';
+import { actionInfo } from '../../../shared/pictures';
 import { weekdayOf } from '../../../shared/time';
 import { Backdrop, Boat } from '../../art/house/Backdrop';
 import {
@@ -244,11 +244,11 @@ export function Home({ look }: { look: SkyLook }) {
           type="button"
           className={styles.wear}
           style={place(layout, layout.wear)}
-          aria-label={`For going out today: ${ACTION_PICTURES[wear].label}`}
+          aria-label={`For going out today: ${actionInfo(wear).label}`}
           data-testid="wear"
           onClick={() => {
             wall.sound('tap');
-            wall.tell(ACTION_PICTURES[wear].say, 'point');
+            wall.tell(actionInfo(wear).say, 'point');
           }}
         >
           <ActionPicture id={wear} />

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { newId } from '../../../shared/ids';
 import type { Routine, RoutineKind, RoutineStep, SkipPolicy } from '../../../shared/model';
-import { ACTION_PICTURES, type ActionPictureId } from '../../../shared/pictures';
+import { ACTION_PICTURES, actionInfo, type ActionPictureId } from '../../../shared/pictures';
 import { ActionPicture } from '../../art/pictures';
 import { useParent } from '../context';
 import {
@@ -66,7 +66,7 @@ const KINDS: { value: RoutineKind; label: string; picture: ActionPictureId; step
 
 const stepFrom = (picture: ActionPictureId): RoutineStep => ({
   id: newId(),
-  title: ACTION_PICTURES[picture].label,
+  title: actionInfo(picture).label,
   picture,
   say: null,
   seconds: null,
@@ -395,7 +395,7 @@ export function RoutineEditor({ routine, onClose }: { routine: Routine | null; o
           </Line>
           <Field
             label="What the guide says (optional)"
-            hint={`Left empty, he says: “${ACTION_PICTURES[open.picture].say}”`}
+            hint={`Left empty, he says: “${actionInfo(open.picture).say}”`}
           >
             <TextInput
               value={open.say ?? ''}

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { newId } from '../../../shared/ids';
 import type { Profile, Reward, Snapshot } from '../../../shared/model';
-import { REWARD_PICTURES, type RewardPictureId } from '../../../shared/pictures';
+import { rewardInfo, type RewardPictureId } from '../../../shared/pictures';
 import { necessitiesIn } from '../../../shared/safety';
 import { useParent } from '../context';
 import {
@@ -58,7 +58,7 @@ export function RewardEditor({ reward, onClose }: { reward: Reward | null; onClo
   const [title, setTitle] = useState(reward?.title ?? '');
   const [say, setSay] = useState(reward?.say ?? '');
   // The words that will be on the wall: what was typed, or else the picture's own name.
-  const needs = necessitiesIn(title.trim() === '' ? REWARD_PICTURES[picture].label : title, say);
+  const needs = necessitiesIn(title.trim() === '' ? rewardInfo(picture).label : title, say);
   const [price, setPrice] = useState(reward?.price ?? 10);
   const [limited, setLimited] = useState(reward?.stock != null);
   const [stock, setStock] = useState(reward?.stock ?? 1);
@@ -134,7 +134,7 @@ export function RewardEditor({ reward, onClose }: { reward: Reward | null; onClo
               value={title}
               onChange={(event) => setTitle(event.target.value)}
               maxLength={60}
-              placeholder={REWARD_PICTURES[picture].label}
+              placeholder={rewardInfo(picture).label}
               testId="reward-title"
             />
           </Field>
@@ -151,7 +151,7 @@ export function RewardEditor({ reward, onClose }: { reward: Reward | null; onClo
       )}
       <Field
         label="What the guide says (optional)"
-        hint={`Left empty, he says: “${REWARD_PICTURES[picture].say}”`}
+        hint={`Left empty, he says: “${rewardInfo(picture).say}”`}
       >
         <TextInput value={say} onChange={(event) => setSay(event.target.value)} maxLength={120} />
       </Field>

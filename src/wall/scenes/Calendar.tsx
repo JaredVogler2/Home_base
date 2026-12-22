@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { DAY_PICTURES } from '../../../shared/pictures';
+import { dayInfo } from '../../../shared/pictures';
 import { addDays, weekdayOf } from '../../../shared/time';
 import { P } from '../../art/palette';
 import { DayPicture } from '../../art/pictures';
@@ -29,7 +29,7 @@ export function Calendar({ origin }: { origin: Box | null }) {
   useEffect(() => {
     wall.tell(
       todays.length > 0
-        ? `Today: ${todays.map((label) => DAY_PICTURES[label].say).join(' ')}`
+        ? `Today: ${todays.map((label) => dayInfo(label).say).join(' ')}`
         : 'This is our week.',
       'point',
     );
@@ -52,12 +52,12 @@ export function Calendar({ origin }: { origin: Box | null }) {
                     wall.sound('tap');
                     wall.tell(
                       labels.length > 0
-                        ? `${name}: ${labels.map((label) => DAY_PICTURES[label].say).join(' ')}`
+                        ? `${name}: ${labels.map((label) => dayInfo(label).say).join(' ')}`
                         : `${name}. Nothing special.`,
                       'point',
                     );
                   }}
-                  aria-label={`${name}: ${labels.length > 0 ? labels.map((label) => DAY_PICTURES[label].label).join(', ') : 'nothing special'}`}
+                  aria-label={`${name}: ${labels.length > 0 ? labels.map((label) => dayInfo(label).label).join(', ') : 'nothing special'}`}
                 >
                   <span className={styles.dayName}>{name}</span>
                   <span className={styles.dayPictures} data-count={labels.length}>

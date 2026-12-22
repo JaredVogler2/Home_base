@@ -3,7 +3,7 @@ import { ACADEMY_PROBLEM_TEXT, checkAcademyExport, type AcademySummary } from '.
 import type { Profile } from '../../../shared/model';
 import { DEFAULT_ACADEMY_HOSTS } from '../../../shared/settings';
 import { Avatar } from '../../art/pictures';
-import { api, ApiError } from '../../sync/api';
+import { api, ApiError, LONG_WAIT_MS } from '../../sync/api';
 import { store } from '../../sync/store';
 import { useParent } from '../context';
 import { PageHead } from '../ui/Page';
@@ -235,11 +235,12 @@ function AcademyChild({ child, onClose }: { child: Profile; onClose: () => void 
         setProblem(ACADEMY_PROBLEM_TEXT[checked.reason]);
         return;
       }
-      const reply = await api<ImportResult>('POST', '/academy/import', {
-        profileId: child.id,
-        consent: true,
-        file: parsed,
-      });
+      const reply = await api<ImportResult>(
+        'POST',
+        '/academy/import',
+        { profileId: child.id, consent: true, file: parsed },
+        { waitMs: LONG_WAIT_MS },
+      );
       setResult(reply);
       await store.sync();
     } catch (error) {

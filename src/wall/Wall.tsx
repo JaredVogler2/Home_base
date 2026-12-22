@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import { BADGES } from '../../shared/badges';
+import { badgeInfo } from '../../shared/badges';
 import type { SkyState, Snapshot, Weather } from '../../shared/model';
 import type { OpInput, OpType } from '../../shared/ops';
 import { instantOf, inWindow, isLocalTime, zonedParts } from '../../shared/time';
+import { Boundary } from '../app/Boundary';
 import type { TockPose } from '../art/guide/Tock';
+import { awayMs, touched } from '../lib/presence';
 import { useSync } from '../sync/hooks';
 import { store } from '../sync/store';
 import { Celebration } from './Celebration';
@@ -84,7 +86,6 @@ function WallReady({
   const who = chosen && childById(view, chosen) ? chosen : null;
   const [said, setSaid] = useState<{ words: string; pose: TockPose }>({ words: '', pose: 'idle' });
   const [realNowMs, setNowMs] = useState(() => store.serverNow());
-  const lastTouch = useRef(0);
   const [idle, setIdle] = useState(false);
   const [glad, setGlad] = useState({ count: 0, showing: false });
   const [touring, setTouring] = useState(false);
@@ -173,18 +174,26 @@ function WallReady({
     setOrigin(null);
   }, []);
 
-  // Nobody here: go home and forget who was playing, so the next child starts from the front door.
+  // Something in a room could not be drawn. The room is closed and the rest of the house stays up: one thing the
+  // wall did not understand must never take the clock, the missions and everything else down with it.
+  const roomFailed = useCallback(() => {
+    home();
+    tell('That room is having a rest. Let’s try again later.', 'sleep');
+  }, [home, tell]);
+
+  // Nobody here: go home and forget who was playing, so the next child starts from the front door. A timer that a
+  // child has started counts as somebody being here for as long as it runs.
   useEffect(() => {
-    lastTouch.current = Date.now();
-    const touched = () => {
-      lastTouch.current = Date.now();
+    touched();
+    const onTouch = () => {
+      touched();
       unlockSound();
       setIdle(false);
     };
-    window.addEventListener('pointerdown', touched, { passive: true });
-    window.addEventListener('keydown', touched);
+    window.addEventListener('pointerdown', onTouch, { passive: true });
+    window.addEventListener('keydown', onTouch);
     const timer = setInterval(() => {
-      const away = Date.now() - lastTouch.current;
+      const away = awayMs();
       if (away > settings.wall.idleHomeSeconds * 1000) {
         setIdle(true);
         setScene((current) => (current === 'memories' || current === 'home' ? current : 'home'));
@@ -197,8 +206,8 @@ function WallReady({
       }
     }, 5_000);
     return () => {
-      window.removeEventListener('pointerdown', touched);
-      window.removeEventListener('keydown', touched);
+      window.removeEventListener('pointerdown', onTouch);
+      window.removeEventListener('keydown', onTouch);
       clearInterval(timer);
     };
   }, [settings.wall.idleHomeSeconds, settings.wall.slideshowAfterMinutes, settings.memories.hidden]);
@@ -277,12 +286,18 @@ function WallReady({
     <WallContext.Provider value={api}>
       <Stage layout={layout} vars={look.vars}>
         <Home look={look} />
-        {scene !== 'home' && <Scenes origin={origin} />}
+        {scene !== 'home' && (
+          <Boundary onCatch={roomFailed}>
+            <Scenes origin={origin} />
+          </Boundary>
+        )}
         {scene === 'home' && touring && !quiet && <Tour onDone={() => setTouring(false)} />}
         {glad.showing && (
           <Celebration key={glad.count} onDone={() => setGlad((value) => ({ ...value, showing: false }))} />
         )}
-        <Watcher view={view} onFirstVisit={() => setTouring(true)} />
+        <Boundary resetKey={view}>
+          <Watcher view={view} onFirstVisit={() => setTouring(true)} />
+        </Boundary>
         <StatusCloud online={online} pending={pending} />
         {quiet && settings.quietHours.dim && (
           <div
@@ -321,7 +336,7 @@ function Watcher({ view, onFirstVisit }: { view: Snapshot; onFirstVisit: () => v
     if (!first) return;
     wall.celebrate();
     wall.sound(first.kind === 'badge' ? 'star' : 'done');
-    if (first.kind === 'badge') wall.tell(BADGES[first.badge].say, 'cheer');
+    if (first.kind === 'badge') wall.tell(badgeInfo(first.badge).say, 'cheer');
     else if (first.kind === 'stars')
       wall.tell(
         first.stars === 1 ? 'A grown-up said yes. A star for you!' : 'A grown-up said yes. Stars for you!',

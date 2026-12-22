@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { newId } from '../../../shared/ids';
-import { BADGES } from '../../../shared/badges';
+import { badgeInfo } from '../../../shared/badges';
 import {
   DECLINE_REASONS,
   levelFor,
@@ -8,7 +8,7 @@ import {
   type Redemption,
   type Reward,
 } from '../../../shared/model';
-import { REWARD_PICTURES } from '../../../shared/pictures';
+import { rewardInfo } from '../../../shared/pictures';
 import { BadgeArt, LevelRosette } from '../../art/badges';
 import { Piggy, StarTray } from '../../art/house/rooms';
 import { P } from '../../art/palette';
@@ -102,11 +102,11 @@ export function Bank({ origin }: { origin: Box | null }) {
                   key={earned.badge}
                   type="button"
                   className={styles.keepsake}
-                  aria-label={BADGES[earned.badge].label}
+                  aria-label={badgeInfo(earned.badge).label}
                   data-testid={`badge-${earned.badge}`}
                   onClick={() => {
                     wall.sound('tap');
-                    wall.tell(BADGES[earned.badge].say, 'cheer');
+                    wall.tell(badgeInfo(earned.badge).say, 'cheer');
                   }}
                 >
                   <BadgeArt id={earned.badge} />
@@ -192,7 +192,7 @@ export function Bank({ origin }: { origin: Box | null }) {
                         onClick={() => {
                           wall.sound('tap');
                           setOpenId(reward.id);
-                          wall.tell(reward.say ?? REWARD_PICTURES[reward.picture].say, 'point');
+                          wall.tell(reward.say ?? (rewardInfo(reward.picture).say || reward.title), 'point');
                         }}
                         aria-label={`${reward.title}: ${reward.price} stars. ${soldOut ? 'None left.' : canHave ? 'You have enough.' : `${reward.price - stars} more to go.`}`}
                         data-testid={`reward-${reward.title}`}

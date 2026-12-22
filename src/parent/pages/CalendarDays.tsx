@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { DAY_PICTURE_IDS, DAY_PICTURES, type DayPictureId } from '../../../shared/pictures';
+import { DAY_PICTURE_IDS, dayInfo, type DayPictureId } from '../../../shared/pictures';
 import { addDays, weekdayOf } from '../../../shared/time';
 import { DayPicture } from '../../art/pictures';
 import { useParent } from '../context';
@@ -52,7 +52,7 @@ export function CalendarDays() {
                 title={index === 0 ? 'Today' : index === 1 ? 'Tomorrow' : NAMES[weekdayOf(date)]}
                 detail={
                   labels.length > 0
-                    ? labels.map((label) => DAY_PICTURES[label].label).join(' · ')
+                    ? labels.map((label) => dayInfo(label).label).join(' · ')
                     : new Date(`${date}T12:00:00`).toLocaleDateString(undefined, {
                         month: 'short',
                         day: 'numeric',
@@ -101,7 +101,7 @@ export function CalendarDays() {
                   data-testid={`day-label-${label}`}
                 >
                   <DayPicture id={label} />
-                  {DAY_PICTURES[label].label}
+                  {dayInfo(label).label}
                 </button>
               </li>
             ))}

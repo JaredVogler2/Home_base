@@ -1,0 +1,35 @@
+.page {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 14px;
+  padding: 24px 18px;
+  text-align: center;
+  background: linear-gradient(#cfeafb, var(--paper) 62%, #cfe9c0 62%);
+}
+.tock {
+  width: 190px;
+  height: 200px;
+}
+.page h1 {
+  font-size: 34px;
+}
+.page p {
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+.page button {
+  min-height: 64px;
+  padding: 0 30px;
+  border: 0;
+  border-radius: 22px;
+  background: #fff;
+  box-shadow:
+    0 0 0 2px var(--line),
+    0 5px 0 rgb(var(--shadow) / 0.1);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+}

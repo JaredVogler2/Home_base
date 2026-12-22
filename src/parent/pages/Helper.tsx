@@ -11,7 +11,7 @@ import {
 } from '../../../shared/ai';
 import { SHOPPING_CATEGORIES } from '../../../shared/pictures';
 import { AI_DATA_CATEGORIES, type AiDataCategory } from '../../../shared/settings';
-import { api, ApiError } from '../../sync/api';
+import { api, ApiError, LONG_WAIT_MS } from '../../sync/api';
 import { store } from '../../sync/store';
 import { useParent } from '../context';
 import { PageHead } from '../ui/Page';
@@ -430,7 +430,7 @@ function Jobs({
   const run = async (workflow: AiWorkflow, input: Record<string, unknown>) => {
     setRunning(workflow);
     try {
-      onDraft(await api<AiEnvelope>('POST', '/ai/run', { workflow, input }));
+      onDraft(await api<AiEnvelope>('POST', '/ai/run', { workflow, input }, { waitMs: LONG_WAIT_MS }));
     } catch (error) {
       toast(error instanceof ApiError ? error.message : 'The helper could not answer.', { tone: 'problem' });
     } finally {

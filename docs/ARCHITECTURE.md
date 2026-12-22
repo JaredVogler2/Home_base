@@ -222,7 +222,7 @@ actually run on GitHub could not be checked from here.
 
 | Pace (`PACE_MS` in `src/sync/store.ts`) | Interval | When |
 | --- | --- | --- |
-| `active` | 4 s | someone touched the wall within `settings.wall.idleHomeSeconds` (default 90 s), at any hour; a parent page that is open |
+| `active` | 4 s | someone touched the wall within `settings.wall.idleHomeSeconds` (default 90 s), or a mission's timer is running, at any hour; a parent page that is open |
 | `idle` | 30 s | the wall has not been touched for that long, in the daytime, with the house showing |
 | `asleep` | 15 min | the wall has not been touched for that long **and** it is quiet hours (`settings.quietHours`, default 19:30–06:30, on) or the photos are showing |
 
@@ -237,6 +237,19 @@ actually run on GitHub could not be checked from here.
   shown again; `online`, `focus` and `visibilitychange` wake it.
 - A wall that is pairing polls `POST /api/pair/collect` every 3 s until the code is claimed or expires
   (`src/wall/Pair.tsx`).
+
+### 4.1 Nobody standing by
+
+A wall hangs in a kitchen for weeks. What it does by itself when something goes wrong:
+
+| What happens | What the wall does | Where |
+| --- | --- | --- |
+| A request is never answered (the connection died without saying so) | Gives it up after 20 s (an exchange), 35 s (anything else) or 2 minutes (a file, a photo, the helper), counts it as "no signal" and tries again. Safe, because a request sent twice is done once | `src/sync/api.ts`, `src/sync/store.ts` |
+| The server names a picture this copy of the app has not heard of | Draws a plain stand-in, with nothing to say | `actionInfo` and its fellows in `shared/pictures.ts` |
+| One room cannot be drawn | Closes that room, says it is having a rest, and keeps the rest of the house | `src/app/Boundary.tsx`, `src/wall/Wall.tsx` |
+| The page cannot be drawn at all | A plain page with Tock asleep, then starts again by itself after 3 s, 15 s, 1, 5 and then every 15 minutes. From the second time on it lets go of its kept copy of the household; taps not yet sent are kept | `src/app/Recovery.tsx` |
+| A page is asked for and the network is silent for 6 s, or answers with a server error | The kept shell is shown, and goes on trying by itself | `src/sw/sw.template.js` |
+| A child has started a mission's timer | Counts the child as here until it is full, touching or not: the house does not go home, bring up the photos or take a new version of itself underneath them | `src/lib/presence.ts` |
 
 ## 5. The data model
 

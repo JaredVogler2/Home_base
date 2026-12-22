@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { P } from '../../art/palette';
+import { stayAwake } from '../../lib/presence';
 import styles from './GentleTimer.module.css';
 
 /**
@@ -8,6 +9,9 @@ import styles from './GentleTimer.module.css';
  * It is a help, never a hurry: a child starts it themselves, it shows a ring quietly filling with no numbers,
  * nothing turns red, and nothing happens when it is full except that Tock says so. "I did it" works whether the
  * timer was used or not, finished or not. In calm mode the ring moves on in small steps instead of sweeping.
+ *
+ * While it runs the wall counts the child as here, though nobody is touching it: a child with a toothbrush in
+ * hand must not have the house go home underneath the timer they started.
  */
 export function GentleTimer({
   seconds,
@@ -35,7 +39,11 @@ export function GentleTimer({
       }
     };
     const timer = window.setInterval(tick, 1000);
-    return () => window.clearInterval(timer);
+    const release = stayAwake(startedAt + seconds * 1000 - Date.now());
+    return () => {
+      window.clearInterval(timer);
+      release();
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [startedAt, seconds]);
 

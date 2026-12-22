@@ -209,7 +209,7 @@ extras ribbon, the Academy import page and History.
 | 02.17 | Profile picker with unique avatars and accessible names, not colours alone | verified | `e2e/non-reader.spec.ts` checks every face has an accessible name; `e2e/a11y.spec.ts`: `wall home and three rooms` |
 | 02.18 | Guide demonstrates navigation on first visit, skippable | verified | `e2e/tour.spec.ts`: `appears on a fresh screen; the first tap on a face ends it and chooses that child; not again after a reload` |
 | 02.19 | Tiles show status (filled basket, stars, next routine) | built, not tested here | `src/wall/home/Home.tsx` (`basketOf`, `starsOf`, `clockOf`, board cards) |
-| 02.20 | Quiet idle transitions | built, not tested here | `src/wall/Wall.tsx`: home after `idleHomeSeconds` (90), photos after `slideshowAfterMinutes` (10) |
+| 02.20 | Quiet idle transitions | verified | `src/wall/Wall.tsx`: home after `idleHomeSeconds` (90), photos after `slideshowAfterMinutes` (10). Going home, and not going home under a running timer: `unattended.spec.ts`, `presence.test.tsx` |
 | 02.21 | Clear error/offline states | verified | `e2e/offline.spec.ts` asserts the "out of touch… kept" cloud |
 | 02.22 | Tactile feedback | built, not tested here | `src/wall/sound.ts` tap sounds; pressed states in CSS |
 | 02.23 | Gentle celebrations under 2 seconds | built, not tested here | `src/wall/Celebration.tsx` ends at 1.7 s; none in calm/still mode |
@@ -549,7 +549,7 @@ extras ribbon, the Academy import page and History.
 | 13.17 | Safe telemetry | built, not tested here | No analytics or error service (DECISIONS "Smaller choices") |
 | 13.18 | Device facts: model, Android, Chrome/WebView, memory, resolution/DPR, touch, audio, Wi-Fi, launcher, kiosk | hardware-pending | `/studio/device` page (`src/app/Device.tsx`); DEVICE-CHECKLIST A4 table, B, C |
 | 13.19 | Browser first, then PWA or Fully Kiosk; free vs licence | hardware-pending | DEVICE-CHECKLIST D1–D3, D-a |
-| 13.20 | Startup URL, landscape, screen timeout, sleep, wake, quiet hours, crash recovery, guided return | hardware-pending | DEVICE-CHECKLIST C1–C6, D-b |
+| 13.20 | Startup URL, landscape, screen timeout, sleep, wake, quiet hours, crash recovery, guided return | hardware-pending | DEVICE-CHECKLIST C1–C6, D-b. What the page does by itself after a failure (ARCHITECTURE §4.1) is verified in a browser: `unattended.spec.ts`, `recovery.test.tsx`, `service-worker.test.ts` |
 | 13.21 | Native calendar/photos and kiosk coexist; settings never locked out | hardware-pending | DEVICE-CHECKLIST D-c |
 | 13.22 | No silent replacement of native home; no forced device admin | verified | Inspected: no kiosk or device-admin code; DEVICE-CHECKLIST D ("will not ask to be a device administrator") |
 | 13.23 | Installable manifest and icons | verified | `deploy-config.test.ts`: `can be installed: a start address, a standalone window, and icons that exist` |

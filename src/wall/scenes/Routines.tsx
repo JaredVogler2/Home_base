@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { newId } from '../../../shared/ids';
 import type { Routine, RoutineRun, RoutineStep } from '../../../shared/model';
-import { ACTION_PICTURES } from '../../../shared/pictures';
+import { actionInfo } from '../../../shared/pictures';
 import { P } from '../../art/palette';
 import { ActionPicture } from '../../art/pictures';
 import { CloseGlyph, HandGlyph, HoldButton, TickGlyph } from '../chrome/chrome';
@@ -21,7 +21,7 @@ import { Who } from './Who';
  * their own time, and most of that time is spent away from the screen doing the thing — which is the point.
  */
 
-const sayOf = (step: RoutineStep): string => step.say ?? ACTION_PICTURES[step.picture].say;
+const sayOf = (step: RoutineStep): string => step.say ?? (actionInfo(step.picture).say || step.title);
 
 export function Routines({ origin }: { origin: Box | null }) {
   const wall = useWall();

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { newId } from '../../../shared/ids';
 import type { ShoppingItem } from '../../../shared/model';
-import { CHILD_REQUEST_PICTURES, SHOPPING_PICTURES, type ShoppingPictureId } from '../../../shared/pictures';
+import { CHILD_REQUEST_PICTURES, shoppingInfo, type ShoppingPictureId } from '../../../shared/pictures';
 import { classifyItem, describeItem } from '../../../shared/shopping';
 import { P } from '../../art/palette';
 import { ShoppingPicture } from '../../art/pictures';
@@ -70,7 +70,7 @@ export function Pantry({ origin }: { origin: Box | null }) {
 
   const add = (picture: ShoppingPictureId) => {
     if (!list) return;
-    const text = SHOPPING_PICTURES[picture].label;
+    const text = shoppingInfo(picture).label;
     wall.sound('step');
     wall.ask('shopping.add', {
       itemId: newId(),
@@ -233,17 +233,17 @@ export function Pantry({ origin }: { origin: Box | null }) {
                           wall.sound('sent');
                           wall.ask('shopping.request', { itemId: newId(), profileId: child.id, picture });
                           wall.tell(
-                            `I have asked for ${SHOPPING_PICTURES[picture].label.toLowerCase()}. A grown-up will have a look.`,
+                            `I have asked for ${shoppingInfo(picture).label.toLowerCase()}. A grown-up will have a look.`,
                             'cheer',
                           );
                         }
                         setAsking(null);
                       }}
-                      aria-label={SHOPPING_PICTURES[picture].label}
+                      aria-label={shoppingInfo(picture).label}
                       data-testid={`choice-${picture}`}
                     >
                       <ShoppingPicture id={picture} />
-                      {wall.labels && <span>{SHOPPING_PICTURES[picture].label}</span>}
+                      {wall.labels && <span>{shoppingInfo(picture).label}</span>}
                     </button>
                   </li>
                 ))}

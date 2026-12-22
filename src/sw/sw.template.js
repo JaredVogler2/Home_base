@@ -36,6 +36,35 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+/** How long a page may take to come from the network before the kept one is shown in its place. */
+const PAGE_WAIT_MS = 6000;
+
+/**
+ * A page: the newest from the network when there is one. The kept shell stands in when there is no signal, when
+ * the network says nothing at all for a while (Wi-Fi that is up and going nowhere), and when the server answers
+ * that it is unwell — the shell then starts, shows what the screen kept, and goes on trying by itself, where a
+ * page saying "502" would sit on the wall until somebody came and reloaded it.
+ */
+function page(request) {
+  const kept = () => caches.open(CACHE).then((cache) => cache.match('/index.html'));
+  return new Promise((resolve) => {
+    const late = setTimeout(() => {
+      kept().then((shell) => shell && resolve(shell));
+    }, PAGE_WAIT_MS);
+    fetch(request).then(
+      (response) => {
+        clearTimeout(late);
+        if (response.status < 500) resolve(response);
+        else kept().then((shell) => resolve(shell || response));
+      },
+      () => {
+        clearTimeout(late);
+        kept().then((shell) => resolve(shell || Response.error()));
+      },
+    );
+  });
+}
+
 self.addEventListener('fetch', (event) => {
   const request = event.request;
   if (request.method !== 'GET') return;
@@ -45,10 +74,7 @@ self.addEventListener('fetch', (event) => {
   if (url.pathname === '/api' || url.pathname.startsWith('/api/')) return;
 
   if (request.mode === 'navigate') {
-    // A page: the newest from the network when there is one, the kept shell when there is not.
-    event.respondWith(
-      fetch(request).catch(() => caches.open(CACHE).then((cache) => cache.match('/index.html'))),
-    );
+    event.respondWith(page(request));
     return;
   }
 
