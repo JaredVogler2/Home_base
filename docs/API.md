@@ -137,6 +137,7 @@ All are **phone only**; a wall is refused even when unlocked (`tests/server/hist
 | Method, path | Who (level) | Request → response |
 | --- | --- | --- |
 | `POST /api/academy/import` | any session, level guardian (so a phone parent, **or a wall unlocked by a parent**) | `{ profileId, consent: true, file }` → counts of new / updated / unchanged sittings and stars given / held back. See [`integrations/ACADEMY.md`](integrations/ACADEMY.md) |
+| `POST /api/academy/arrive` | any session (a wall in child mode too: it is a child who sails) | `{ report }`, as the Academy sent it home → `{ sessions: { new, updated }, stars: { granted } }`. Sittings of linked players are recorded; of anybody else only the picture and the day. `400` for a report that is not one, `409` while the Academy is switched off; `academyArrival` limit (60 per 10 minutes per household). See [`integrations/ACADEMY.md`](integrations/ACADEMY.md) |
 | `GET /api/academy/summary?profileId=&weeks=` | any session, level caregiver | weeks 1–26 (default 8) → per-island totals for one child |
 
 ### Photos — `server/http/routes/media.ts`
@@ -217,7 +218,7 @@ type OpOutcome =
 
 The table below is checked against the code by `npx tsx scripts/print-ops.ts --check docs/API.md` (it fails if an op
 is missing, has a different access level, or no longer exists). `npx tsx scripts/print-ops.ts` prints the bare
-table. There are 66 ops.
+table. There are 67 ops.
 
 | Op | Least access | What it does |
 | --- | --- | --- |
@@ -283,6 +284,7 @@ table. There are 66 ops.
 | `calendar.rule.remove` | guardian | Delete a rule |
 | `media.update` | guardian | Put a photo in or out of the slideshow |
 | `media.remove` | guardian | Delete a photo and its copies |
+| `academy.link` | guardian | Say which child an Academy player who has come home is, with `consent: true`; only for a player waiting to be named |
 | `academy.unlink` | guardian | Delete a child's Academy link and sittings (stars stay) |
 | `history.forget` | guardian | Delete one look-back event |
 | `member.role` | owner | Make a member guardian or caregiver (not the owner) |
@@ -318,7 +320,7 @@ unlocked by a PIN).
 | `weather` | `{ state, temperature, units, at, stale }` or `null` | same | same |
 | `badges` | `{ profileId, badge, earnedOn }` for every child | same | same |
 | `templates`, `milestones`, `academyLinks` | absent | yes | yes |
-| `devices` | absent | absent | yes |
+| `devices`, `academyArrivals` | absent | absent | yes |
 
 Never in any snapshot: e-mail addresses (only `/api/auth/me`, to that person), password or PIN hashes, tokens,
 ledger lines (`/api/history/ledger`), look-back events, audit rows, Academy sittings, item history.

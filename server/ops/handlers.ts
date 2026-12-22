@@ -1,4 +1,5 @@
 import type { OpInput, OpType } from '../../shared/ops.js';
+import { linkAcademyPlayer } from '../domain/academy.js';
 import * as bank from '../domain/bank.js';
 import type { Ctx } from '../domain/context.js';
 import * as family from '../domain/family.js';
@@ -225,6 +226,10 @@ export const HANDLERS: Handlers = {
   },
   'media.remove': async (ctx, input) => {
     await family.removeMedia(ctx, input);
+    return changed();
+  },
+  'academy.link': async (ctx, input) => {
+    await linkAcademyPlayer(ctx, input);
     return changed();
   },
   'academy.unlink': async (ctx, input) => {

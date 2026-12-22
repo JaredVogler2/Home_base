@@ -44,7 +44,7 @@ flowchart LR
   api -- "inHousehold / asSystem<br/>transactions" --> db
   api -- "server only, rounded lat/lon,<br/>≤ once per 20 min per household" --> nws
   api --> om
-  wall -- "window.location.assign<br/>(navigation only; nothing shared)" --> academy
+  wall -- "window.location.assign; the way home,<br/>and what was played, after the #" --> academy
   api -. "parent-started helper jobs only,<br/>anonymised; off by default" .-> ai
 ```
 
@@ -81,7 +81,7 @@ the operations runner (`server/ops/run.ts`) and the handler table (`server/ops/h
 | Shopping | `server/domain/shopping.ts`, `shared/shopping.ts`, `server/http/routes/shopping.ts`, `server/http/routes/shortcuts.ts`, `src/wall/scenes/Pantry.tsx`, `src/parent/pages/Lists.tsx` | lists, items, item history, suggestions, Shortcut keys | follow a pasted link (links are stored, never fetched by the server) |
 | Calendar labels | `server/domain/family.ts` (`setCalendarDay`, `saveCalendarRule`, `listCalendar`), `src/wall/scenes/Calendar.tsx`, `src/parent/pages/CalendarDays.tsx` | `calendar_days` (a picture per day), `calendar_rules` | keep event titles, places or people (only a picture id is stored). Rules are saved but nothing applies them yet, because no calendar is read |
 | Photos | `server/http/routes/media.ts`, `server/domain/family.ts` (`updateMedia`, `removeMedia`, `listMedia`), `src/lib/photos.ts`, `src/wall/scenes/Memories.tsx`, `src/parent/pages/Photos.tsx` | `media`, `media_blobs` (bytes in Postgres) | accept anything but JPEG/WebP by magic bytes; show a non-slideshow photo to a locked wall |
-| Academy adapter | `shared/academy.ts`, `server/domain/academy.ts`, `server/http/routes/academy.ts`, `src/wall/scenes/Academy.tsx`, `src/parent/pages/AcademyPage.tsx` | `academy_links`, `academy_sessions`, the import, the summary | trust any star count in the file; store the file, answers or timings ([`integrations/ACADEMY.md`](integrations/ACADEMY.md)) |
+| Academy adapter | `shared/academy.ts`, `server/domain/academy.ts`, `server/http/routes/academy.ts`, `src/wall/scenes/Academy.tsx`, `src/parent/pages/AcademyPage.tsx` | `academy_links`, `academy_sessions`, `academy_arrivals`, the import, what comes home with the boat, the summary | trust any star count in what it is sent; store the file, answers or timings ([`integrations/ACADEMY.md`](integrations/ACADEMY.md)) |
 | History and export | `server/domain/history.ts`, `server/domain/export.ts`, `server/domain/housekeeping.ts`, `server/http/routes/history.ts`, `src/parent/pages/{History,Records}.tsx` | events, weekly totals, audit reading, export, deletion, daily thinning | answer a wall (every route uses `requireGuardianSession`) |
 | Weather | `server/weather/*`, `shared/sun.ts`, `src/wall/sky.ts` | `weather_cache`, the two providers, the sun and moon maths | be called from a browser; send anything but a rounded position ([`integrations/WEATHER.md`](integrations/WEATHER.md)) |
 | Sync engine | `shared/ops.ts`, `server/ops/run.ts`, `server/ops/handlers.ts`, `server/domain/snapshot.ts`, `server/domain/context.ts`, `server/http/routes/sync.ts`, `src/sync/*` | operations, revisions, snapshots, the client outbox and cache | let a screen choose its own access level |
@@ -254,8 +254,8 @@ A wall hangs in a kitchen for weeks. What it does by itself when something goes 
 ## 5. The data model
 
 All tables are in the Postgres schema `homebase` (`server/db/schema.ts`, `pgSchema('homebase')`). Migrations are
-`server/db/migrations/0000_init.sql` (tables) and `0001_security.sql` (role, row-level security, grants, ledger
-trigger); they are embedded into `server/db/migrations.generated.ts` and applied by `migrate()` in
+`server/db/migrations/0000_init.sql` (tables), `0001_security.sql` (role, row-level security, grants, ledger
+trigger) and `0002_academy_arrivals.sql` (one table, with its own policy and grant); they are embedded into `server/db/migrations.generated.ts` and applied by `migrate()` in
 `server/db/migrate.ts` inside one transaction under `pg_advisory_xact_lock`, with a checksum per migration so an
 edited migration is refused. `migrate()` also creates `homebase.schema_migrations`. That lock covers one
 database; the restricted role belongs to the whole database server, so two databases set up on a new server at
@@ -451,6 +451,7 @@ erDiagram
   profiles |o--o{ shopping_items : "requested_by"
   profiles ||--o| academy_links : "linked player"
   profiles ||--o{ academy_sessions : "sittings"
+  households ||--o{ academy_arrivals : "not named yet"
   media ||--|{ media_blobs : "copies"
   households ||--o| weather_cache : ""
   profiles |o--o{ events : ""
@@ -473,6 +474,10 @@ erDiagram
   academy_links { uuid profile_id PK
     text player_id "unique per household"
     uuid consent_by }
+  academy_arrivals { uuid household_id PK
+    text player_id PK
+    text picture
+    timestamptz last_seen_at }
   academy_sessions { uuid household_id PK
     text session_id PK
     text world
@@ -562,6 +567,7 @@ runs right after a household's daily chores ran in a `GET /api/sync`, and from t
 | `shopping_item_history` | who changed what on an item | — | deleted with its item (cascade) | SI |
 | `academy_links` | child ↔ Academy player id, with consent | unique `(household_id, player_id)` | until unlinked | SIUD |
 | `academy_sessions` | one row per Academy sitting (totals only) | PK `(household_id, session_id)` | until unlinked | SIUD |
+| `academy_arrivals` | an Academy player who came home with the boat and whom no parent has named: picture and day only | PK `(household_id, player_id)`; at most 16 | until named, or 60 days after they were last here | SIUD |
 | `connections` | outside-service connection with encrypted secret | provider check (`calendar_ics` only) | **never written by any code** | SIUD |
 | `calendar_rules` | word → picture rule | — | kept | SIUD |
 | `calendar_days` | picture labels for a day | PK `(household_id, local_date, label, source)` | kept (not thinned) | SIUD |

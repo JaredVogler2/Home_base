@@ -35,6 +35,7 @@ const SYSTEM_ACCESS: Record<string, string> = {
   'server/http/routes/history.ts': 'counting wrong passwords before a household is deleted',
   'server/http/routes/media.ts': 'counting uploads',
   'server/http/routes/ai.ts': 'counting runs of the helper',
+  'server/http/routes/academy.ts': 'counting homecomings from the Academy',
 };
 
 describe('boundaries', () => {

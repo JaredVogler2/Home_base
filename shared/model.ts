@@ -408,6 +408,14 @@ export interface AcademyLink {
   lastImportAt: string | null;
 }
 
+/** Somebody who has played at the Academy on this family's screen, and is not linked to a child. */
+export interface AcademyArrival {
+  playerId: string;
+  /** The picture they chose at the Academy's front door: one of ACADEMY_PICTURES. */
+  picture: string;
+  lastSeenAt: string;
+}
+
 export const SKY_STATES = [
   'clear',
   'partly',
@@ -507,6 +515,8 @@ export interface Snapshot {
   templates?: TaskTemplate[];
   devices?: Device[];
   academyLinks?: AcademyLink[];
+  /** For a parent only, who is the one to say which child it is. */
+  academyArrivals?: AcademyArrival[];
   milestones?: Milestone[];
 }
 

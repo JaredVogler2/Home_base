@@ -19,8 +19,8 @@ one is the backup test, which needs PostgreSQL) and `tests/server/backup.test.ts
 and tokens (none). For the rows changed by pull request #4, everything was run again at its head: `npx vitest
 run` (38 files, **493 passed, 1 skipped**), the server tests on PostgreSQL (284 passed), the Playwright browser
 tests (38 passed, 1 skipped under the dev server; the skipped offline reload passes against a production
-build), and on GitHub the same plus the phone's tests in WebKit. Results are recorded in
-`docs/TEST_RESULTS.md`.
+build), and on GitHub the same plus the phone's tests in WebKit. For the rows changed on 22 December 2026 (07 and
+those that cite it), the whole was run again: the results are in `docs/TEST_RESULTS.md`.
 
 ## How to read the statuses
 
@@ -53,7 +53,7 @@ sentences (one row per separately testable promise), which is why there are more
 | 04 Quest | 30 | 24 | 5 | 0 | 0 | 0 | 0 | 1 | 0 |
 | 05 Bank | 28 | 25 | 3 | 0 | 0 | 0 | 0 | 0 | 0 |
 | 06 Routines | 21 | 16 | 4 | 0 | 0 | 0 | 0 | 1 | 0 |
-| 07 Academy | 20 | 13 | 4 | 0 | 0 | 1 | 0 | 2 | 0 |
+| 07 Academy | 20 | 15 | 4 | 0 | 0 | 1 | 0 | 0 | 0 |
 | 08 Calendar | 17 | 2 | 5 | 0 | 5 | 1 | 0 | 3 | 1 |
 | 09 Memories | 20 | 9 | 4 | 0 | 4 | 0 | 0 | 3 | 0 |
 | 10 To buy | 34 | 22 | 6 | 1 | 2 | 0 | 0 | 2 | 1 |
@@ -61,7 +61,7 @@ sentences (one row per separately testable promise), which is why there are more
 | 12 AI copilot | 29 | 17 | 2 | 3 | 0 | 1 | 1 | 5 | 0 |
 | 13 Deployment, device | 40 | 25 | 4 | 2 | 5 | 3 | 1 | 0 | 0 |
 | 14 Quality and release | 33 | 19 | 4 | 1 | 1 | 2 | 0 | 6 | 0 |
-| **Total** | **424** | **280** | **70** | **9** | **21** | **13** | **6** | **23** | **2** |
+| **Total** | **424** | **282** | **70** | **9** | **21** | **13** | **6** | **21** | **2** |
 
 ## What is not done
 
@@ -73,8 +73,8 @@ says it is missing.
 2. **No child has used it** (02, 14). The non-reader journey is proven by a headless browser only; the trial is
    written down as pending (DEVICE-CHECKLIST §I). Taps are counted from browser journeys (TEST_RESULTS "Fewest
    taps"); a real child's time is not measured.
-3. **Nothing has run on the real wall, an iPhone, Vercel or a hosted database**, and no live AI provider call has
-   been made. Every hardware and account row below is open; DEVICE-CHECKLIST, DEPLOYMENT and INTEGRATIONS say so.
+3. **Nothing has run on the real wall, an iPhone or a hosted database** (the site is on Vercel as a demo), and no
+   live AI provider call has been made. Every hardware and account row below is open; DEVICE-CHECKLIST, DEPLOYMENT and INTEGRATIONS say so.
 4. **Routines have no branching and no active reminders** (06); only the day clock shows what is next.
    Recorded only here.
 5. **Missions have no age band of their own** (04); they are assigned to named children. Recorded only here.
@@ -88,7 +88,8 @@ says it is missing.
     scripts — and shopping "staples from history". Documented (AI.md, ROADMAP §5). SDKs not used (DECISIONS §18).
 11. **Calendar glance adapters and Google Photos Picker** not built — optional; documented (DECISIONS §13–14,
     ROADMAP §5).
-12. **Academy Phase B live sync** not built — needs the Academy owner's permission; documented.
+12. **Academy progress is told only when the screen comes home** (07.10), and only of play on the wall; built in
+    December 2026, and tried in browsers and not between the deployed sites.
 13. **Optional enhancements in file 14** not built: adventure map (ROADMAP's "family garden"), family bulletin,
     packing wizard, trip/emergency checklists, milestone cards on the wall — all listed with trade-offs in
     ROADMAP §6. (Printable picture routines are built.)
@@ -112,7 +113,7 @@ extras ribbon, the Academy import page and History.
 | R1 | Private family command center for a 27-inch 4K Apolosign wall and parents' iPhones | hardware-pending | Built as `/wall` and `/parent` (`src/app/router.ts`); the real display and phones are DEVICE-CHECKLIST A1–A8 |
 | R2 | Pre-readers first: a living illustrated home, not a spreadsheet | verified | `e2e/non-reader.spec.ts`: `select a profile, find chores, see the balance, enter the Academy, return home and request a reward using pictures alone` |
 | R3 | One modular Vercel project, shared database, two responsive modes | verified | `tests/shared/deploy-config.test.ts`: `sends the whole API to the one function and every other address to the app` (configuration only; no real deployment) |
-| R4 | Keep the Training Academy deployment separate | built, not tested here | Only navigation and an import file touch it (`src/wall/scenes/Academy.tsx`, `server/domain/academy.ts`) |
+| R4 | Keep the Training Academy deployment separate | built, not tested here | Only navigation, with what stands after the `#`, and an import file join them (`src/wall/scenes/Academy.tsx`, `server/domain/academy.ts`) |
 | R5 | Native calendar and Google Photos as first-class device integrations; no undocumented native API | hardware-pending | No native calls in the code (inspected); DEVICE-CHECKLIST E1–E5, F1–F5 |
 | R6 | Implement, test, document and commit each phase; record departures | verified | Inspected: 13 commits from foundation to docs (`git log`); `docs/DECISIONS.md` marks deviations |
 | R7 | Public repo: no family names/photos, credentials, private events, child records, exports, keys, device tokens | verified | Pattern search of tracked files for key/token formats found none; `.gitignore` covers `.data/`, `.env*`; demo is the made-up "Maple Street" family (`server/domain/seed.ts`) |
@@ -138,7 +139,7 @@ extras ribbon, the Academy import page and History.
 | 00.14 | One-command local dev workflow | verified | `npm run dev` (Vite with the API inside); the Playwright config starts the same `vite` command for every browser run |
 | 00.15 | Setup instructions for a nontechnical parent | verified | Inspected `docs/PARENT-GUIDE.md` ("First ten minutes"), `docs/DEPLOYMENT.md` |
 | 00.16 | Deployed-preview verification and installation guide | account-pending | `scripts/verify-deployment.ts` exists; DEPLOYMENT §3 is marked "unverified on Vercel" |
-| 00.17 | No paid infra, no change to another repo, no secrets, no real data without authorisation | verified | Inspected: no paid dependency, no secrets (pattern search), Academy untouched (ACADEMY.md Phase B is a proposal) |
+| 00.17 | No paid infra, no change to another repo, no secrets, no real data without authorisation | verified | Inspected: no paid dependency, no secrets (pattern search). The Academy was left alone until its owner asked for the way home and the progress, in December 2026 |
 | 00.18 | No reading required for child core navigation | verified | `e2e/non-reader.spec.ts` (title in R2): finds everything by picture test id, asserts no text field after every step |
 | 00.19 | No ads | verified | Inspected `src/wall/**`: no third-party script, no external `href`; CSP `script-src 'self'` (`deploy-config.test.ts`: `lets nothing but the app itself be loaded, framed or posted to`) |
 | 00.20 | No manipulative engagement | verified | `tests/shared/badges.test.ts`: `never needs days in a row, and has something to say for every badge` |
@@ -165,7 +166,7 @@ extras ribbon, the Academy import page and History.
 | 01.3 | Current supported stack, e.g. Next.js | deviation | DECISIONS §1: Vite SPA + one Hono function |
 | 01.4 | Managed Postgres with realtime via Supabase or equivalent | deviation | DECISIONS §2 (any Postgres, PGlite for dev/demo) and §4 (polling every 4 s / 30 s / 15 min) |
 | 01.5 | CSS motion/SVG (or Rive/Lottie/Three.js); evaluate licensing and bundle cost | verified | DECISIONS §10; `tests/client/pictures.test.tsx`: `has a drawing for every name in the registry` (119 drawings, counted for this audit) |
-| 01.6 | Avoid duplicating the Academy's engine | built, not tested here | Launch and import only; no Academy content in this repo |
+| 01.6 | Avoid duplicating the Academy's engine | built, not tested here | Launch and totals only; no Academy content in this repo |
 | 01.7 | Module boundaries; presentation separate from domain rules | verified | `tests/shared/boundaries.test.ts`: `keeps the rules of the household free of the web and of the database connection` |
 | 01.8 | Versioned schemas and migrations | verified | `server/db/migrations/`; applied from empty at the start of every server test run (fresh apply only; no upgrade test) |
 | 01.9 | Typed provider interfaces | verified | `server/weather/providers.ts`, `server/ai/provider.ts`; `ai.test.ts`: `Anthropic: Messages API, documented headers, JSON outputs, no tools` |
@@ -362,8 +363,8 @@ extras ribbon, the Academy import page and History.
 | 07.6 | Predictable return without Android settings or browser navigation | verified | `trip.test.ts`: `welcomes a child home once, and leaves nothing in the address`; in the Academy's repository `e2e/house.spec.ts`: `asks who is playing, shows the house, and goes back to it`, `goes back by itself when nobody has touched it for five minutes`. On the display: DEVICE-CHECKLIST G3 |
 | 07.7 | Top-level navigation preferred; iframe only if genuinely supported | verified | `window.location.assign` in `Academy.tsx`; the Academy sends `X-Frame-Options: DENY` (ACADEMY.md) |
 | 07.8 | No session tokens in query strings | verified | `non-reader.spec.ts` asserts the address asked for is exactly the configured one, and that only `back` and `trip` stand after its `#`; `checkAcademyUrl` refuses queries |
-| 07.9 | Preserve Academy's local mode and standalone deployment | built, not tested here | Nothing in this repo changes it |
-| 07.10 | Phase B live progress adapter (optional, with permission) | not built | Documented as a proposal: ACADEMY.md "Phase B" |
+| 07.9 | Preserve Academy's local mode and standalone deployment | built, not tested here | Opened any other way, the Academy is as it was: in its repository `e2e/house.spec.ts`: `opened any other way there is no house, and it stays where it is` |
+| 07.10 | Phase B live progress adapter (optional, with permission) | verified | With the owner's permission, December 2026, and by another way than the one proposed: what was played comes home with the screen. `academy.test.ts`: `asks a parent who somebody is, and keeps nothing of what they played until it is answered`; `e2e/records.spec.ts`: `Academy progress comes home with the boat, once a parent has said who it is, and never counts twice`; in the Academy's repository `e2e/house.spec.ts`: `tells it what was played only once a grown-up has switched that on`. Between the deployed sites: not tried |
 | 07.11 | Parent-mediated export/import fallback; explicit deletion and disconnect | verified | `academy.test.ts`: `links the child, keeps a total per sitting, and gives no stars unless asked to`; `deletes the link and the sittings, and leaves every star where it is`; the page itself in a browser: `e2e/records.spec.ts`: `Academy progress is brought in from a file, only after a yes, and a wrong file is turned away` |
 | 07.12 | If launch-only, show no fake progress | built, not tested here | Summary shown only for imported sittings (`AcademyPage.tsx`) |
 | 07.13 | Reward participation, not speed/correctness; capped; no duplicates; progress separate from grants | verified | `academy.test.ts`: `keeps to the daily limit across imports`; `keeps but never pays for sittings dated in the future or long ago, or left unfinished` |
@@ -373,7 +374,7 @@ extras ribbon, the Academy import page and History.
 | 07.17 | Test: start and return | verified | Start: `non-reader.spec.ts`. Return: see 07.6 |
 | 07.18 | Test: URL misconfiguration, replay | verified | 07.4; `academy.test.ts` (05.27) |
 | 07.19 | Test: offline behaviour and disabled integration | built, not tested here | "Boat is resting" branch in `Academy.tsx`; the boat does not check for a signal before sailing |
-| 07.20 | Test: origin spoofing | not built | Nothing to spoof: no `postMessage` listener or bridge exists (searched) — would arrive with Phase B |
+| 07.20 | Test: origin spoofing | verified | There is still no `postMessage` listener or bridge. A homecoming that this wall did not send anybody on is not read: `trip.test.ts`; the Academy tells nothing to a site no grown-up has said yes to: its `tests/app/house.test.ts`: `tells nothing to another site that opens the game, though a grown-up said yes to one before` |
 
 ## 08 — FAMILY CALENDAR
 

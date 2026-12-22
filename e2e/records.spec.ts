@@ -71,6 +71,81 @@ test.describe('records a parent keeps', { tag: '@phone' }, () => {
     await api.dispose();
   });
 
+  test('Academy progress comes home with the boat, once a parent has said who it is, and never counts twice', async ({
+    page,
+    context,
+    browser,
+  }) => {
+    const parent = await guardianApi();
+    const { academy } = (await snapshot(parent)).household.settings;
+    // Stands in for the Academy: a page that goes home the way the real one does, with what was played.
+    const wall = await newScreen(browser, 'wall');
+    await enter(wall, 'wall');
+    const began = Date.now() - 60 * 60_000;
+    const report = {
+      v: 1,
+      players: [
+        {
+          id: 'made-up-player-1',
+          picture: 'moon',
+          sittings: [
+            ['sitting-a', 'ng-same-amount-01', began, 1, 5, 1],
+            ['sitting-b', 'rc-first-sounds-01', began + 60_000, 0, 2, 0],
+          ],
+        },
+      ],
+    };
+    await wall.route(`${new URL(academy.url!).origin}/**`, (route) =>
+      route.fulfill({ contentType: 'text/html', body: '<title>Elsewhere</title><h1>Elsewhere</h1>' }),
+    );
+    const screen = await wall.newPage();
+    const sailAndComeHome = async () => {
+      await screen.goto('/wall');
+      await screen.getByTestId('room-academy').click();
+      await screen.getByTestId('sail-button').click();
+      await expect(screen.getByRole('heading', { name: 'Elsewhere' })).toBeVisible();
+      const handedIn = screen.waitForResponse('**/api/academy/arrive');
+      await screen.evaluate((played) => {
+        const way = new URLSearchParams(window.location.hash.slice(1));
+        const home = new URLSearchParams({ trip: way.get('trip')!, played });
+        window.location.replace(`${way.get('back')!}#${home.toString()}`);
+      }, JSON.stringify(report));
+      expect((await handedIn).ok()).toBe(true);
+      await expect(screen.getByText('Welcome home!')).toBeVisible();
+      expect(new URL(screen.url()).hash, 'nothing is left in the address').toBe('');
+    };
+    const milo = async () => {
+      const summary = await parent.get(`/api/academy/summary?profileId=${DEMO.milo}&weeks=8`);
+      return (await summary.json()) as { linked: boolean; worlds?: { sessions: number }[] };
+    };
+
+    // The first time, nobody has said who this is: nothing is kept but that somebody chose the moon.
+    await sailAndComeHome();
+    expect((await milo()).linked).toBe(false);
+
+    // A parent says it is Milo, having read what is kept.
+    await enter(context, 'guardian');
+    await page.goto('/parent/more/academy');
+    await page.getByTestId('academy-arrival-moon').click();
+    const naming = page.getByTestId('academy-naming');
+    await expect(naming.getByTestId('academy-naming-save')).toBeDisabled();
+    await naming.getByTestId('academy-naming-who').getByRole('radio', { name: 'Milo' }).click();
+    await expect(naming).toContainText('Not kept');
+    await naming.getByTestId('academy-naming-save').click();
+    await expect(naming).toHaveCount(0);
+    await expect(page.getByTestId('academy-arrival-moon')).toHaveCount(0);
+
+    // From then on it comes by itself, and the same sittings told again are the same sittings.
+    for (let trip = 0; trip < 2; trip++) {
+      await sailAndComeHome();
+      const { linked, worlds } = await milo();
+      expect(linked).toBe(true);
+      expect(worlds!.map((world) => world.sessions).sort()).toEqual([1, 1]);
+    }
+    await wall.close();
+    await parent.dispose();
+  });
+
   test('History says how each routine went — its steps, when, and where it waits — and what a child is saving for', async ({
     page,
     context,

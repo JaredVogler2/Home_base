@@ -166,12 +166,15 @@ readers, a line of words.
 
 **Chosen.** The boat on the pond navigates the whole window to the Academy's own address — an https address on a
 server-side allow-list. After a `#`, which no server is sent, stand the way back to the wall and a number made up
-for the trip; nothing about the child. Progress comes back only if a parent exports a player from
-the Academy and imports the file here, with consent, for one child (`docs/integrations/ACADEMY.md`).
+for the trip; nothing about the child. Progress comes back in the same way, once a grown-up has switched that on in
+the Academy and a parent has said here which child is meant; or from a file, for play on another device
+(`docs/integrations/ACADEMY.md`).
 
 **Why not an iframe.** The Academy's hosting configuration sends `X-Frame-Options: DENY`; and a frame would not
-share its storage anyway. **Why not live sync.** It needs a change to the Academy's repository, which was not
-authorised. A proposal for it is written down, not built.
+share its storage anyway. **Why not have the Academy send each sitting as it ends.** That needs a key kept in a
+child's browser and an Academy that may talk to another server; today it may talk to nobody, and a parent can be
+told so in one sentence. Handing it over on the way home needs neither. The price is that nothing arrives until
+the screen comes home, and that only the wall's own Academy is told of.
 
 **Coming home.** HOMEBASE cannot put a button inside another site. For the first weeks that meant the display's own
 "back", which a three-year-old cannot be expected to find. In December 2026 the owner asked for the trip to be

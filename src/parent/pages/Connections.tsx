@@ -69,6 +69,10 @@ export function wordsFor(line: Line): string {
       return 'A screen was switched off.';
     case 'academy.imported':
       return 'Academy progress was brought in.';
+    case 'academy.arrived':
+      return 'Academy progress came home with the boat.';
+    case 'academy.linked':
+      return 'An Academy player was matched to a child.';
     case 'academy.unlinked':
       return 'The Academy was disconnected for a child.';
     case 'shortcut.created':

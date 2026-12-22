@@ -32,6 +32,8 @@ export const LIMITS = {
   ai: { max: 4, windowSeconds: 60 },
   /** Photo copies sent by one household (a photo is up to four copies): room for a few dozen photos at a time. */
   upload: { max: 300, windowSeconds: 10 * 60 },
+  /** Homecomings from the Academy for one household: more trips than any number of children could make. */
+  academyArrival: { max: 60, windowSeconds: 10 * 60 },
 } as const satisfies Record<string, Limit>;
 
 export interface LimitState {

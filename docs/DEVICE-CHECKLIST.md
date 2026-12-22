@@ -125,6 +125,7 @@ the pictures you choose for each day.
 | G3 | **Coming home**: tap the picture of a house at the top left of the Academy | HOMEBASE is back on the whole screen, and Tock says "Welcome home!" | |
 | G3a | Sail there, choose a picture, and leave it alone for a little over five minutes | It comes home by itself | |
 | G3b | One child plays and comes home; another sails | The Academy asks who is playing | |
+| G3c | In the Academy, *Grown-ups* → switch on "Tell our home screen what was played"; a child finishes an activity and comes home; on a phone, *Family → Training Academy → Who is this?* | The picture they chose is there to be named. After the next trip that child's sittings are on the same page | |
 | G4 | Does the Academy keep its own progress on the display between visits? | It should (its own storage) | |
 | G5 | Sound in the Academy after coming from HOMEBASE | |
 

@@ -37,6 +37,8 @@ export const CONNECTION_ACTIONS = [
   'device.paired',
   'device.revoked',
   'academy.imported',
+  'academy.arrived',
+  'academy.linked',
   'academy.unlinked',
   'shortcut.created',
   'shortcut.revoked',

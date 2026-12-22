@@ -23,7 +23,7 @@ import { lookOfSky } from './sky';
 import { configureSound, play, unlockSound, type Sound } from './sound';
 import { configureVoice, hush, say } from './speech';
 import { Stage, useLayout } from './Stage';
-import { cameHome } from './trip';
+import { comingHome, handIn } from './trip';
 import styles from './Wall.module.css';
 
 /**
@@ -322,7 +322,9 @@ function Watcher({ view, onFirstVisit }: { view: Snapshot; onFirstVisit: () => v
   const before = useRef<Snapshot | null>(null);
 
   useEffect(() => {
-    if (cameHome()) wall.tell('Welcome home!', 'wave');
+    const { home, report } = comingHome();
+    if (report !== null) void handIn(report);
+    if (home) wall.tell('Welcome home!', 'wave');
     else if (!tourSeen() && !wall.quiet) onFirstVisit();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

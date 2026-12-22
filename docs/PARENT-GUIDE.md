@@ -106,6 +106,25 @@ For photos, the display's own screen saver with Google Photos is the first choic
 (*Family → Photos*) is there if you prefer: your phone shrinks each photo before sending it, which also removes
 where and when it was taken. *Hide the photos for now* is for when visitors come.
 
+## The Training Academy
+
+The boat on the pond sails to the Training Academy, once you have switched it on in *Family → Training Academy*.
+The Academy asks who is playing, shows a picture of a house to come home by, and comes home by itself after five
+minutes with nobody there.
+
+If you would like to see here what your children play there, and give stars for taking part if you wish, set it up
+once:
+
+1. **On the wall:** sail to the Academy, open *Grown-ups* there, and switch on **Tell our home screen what was
+   played**.
+2. Let your child play something and come home.
+3. **On your phone:** *Family → Training Academy → Who is this?* shows the picture they chose. Say who it is. Do
+   this once for each child.
+
+After that it comes by itself each time the boat comes home: which island, the day, whether it was finished, and
+how many tries were on their own or with help. Never answers, scores or a name. A child who plays on another
+tablet can be brought in with a file, on the same page. ([More](integrations/ACADEMY.md).)
+
 ## Sound, calm and night
 
 *Family → The wall*: whether Tock speaks and how fast; little sounds; **calm mode** (nothing moves);

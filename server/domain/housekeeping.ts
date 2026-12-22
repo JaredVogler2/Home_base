@@ -1,6 +1,7 @@
 import { and, eq, isNotNull, isNull, lt, ne, sql } from 'drizzle-orm';
 import { addDays, startOfWeek, weekdayOf, type LocalDate } from '../../shared/time.js';
 import {
+  academyArrivals,
   events,
   households,
   media,
@@ -31,6 +32,9 @@ const TOTALLED = [
   'routine.help',
   'reward.approved',
 ];
+
+/** How long an Academy player nobody has named is remembered after they were last here. */
+const ARRIVAL_DAYS = 60;
 
 async function thinHistory(ctx: Ctx): Promise<void> {
   const { detailDays, trendMonths } = ctx.household.settings.history;
@@ -167,6 +171,16 @@ async function thinHistory(ctx: Ctx): Promise<void> {
         eq(media.householdId, ctx.household.id),
         sql`cardinality(${media.widths}) = 0`,
         lt(media.createdAt, yesterday),
+      ),
+    );
+
+  // Somebody who played at the Academy, whom nobody has named and who has not been back, is forgotten.
+  await ctx.tx
+    .delete(academyArrivals)
+    .where(
+      and(
+        eq(academyArrivals.householdId, ctx.household.id),
+        lt(academyArrivals.lastSeenAt, new Date(ctx.now.getTime() - ARRIVAL_DAYS * 24 * 60 * 60 * 1000)),
       ),
     );
 

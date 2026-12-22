@@ -1,4 +1,7 @@
+import { MAX_REPORT_CHARS } from '../../shared/academy';
 import { newId } from '../../shared/ids';
+import { api } from '../sync/api';
+import { store } from '../sync/store';
 
 /**
  * A trip to the Training Academy and back.
@@ -7,8 +10,9 @@ import { newId } from '../../shared/ids';
  * other, without either of them talking to a server about it, is what stands after the `#` of an address: a
  * browser never sends that part anywhere. Going there, HOMEBASE puts two things in it: where the wall is, so that
  * the Academy can show a house to tap, and a number made up for this trip. Nothing about the child is in it.
- * Coming back, the Academy returns the number. A homecoming whose number is not the one this wall gave out is not
- * from a trip this wall sent anyone on, and whatever came with it is left unread.
+ * Coming back, the Academy returns the number and, where a grown-up has switched that on in the Academy, a short
+ * account of what was played there. A homecoming whose number is not the one this wall gave out is not from a trip
+ * this wall sent anyone on, and whatever came with it is left unread.
  */
 
 const TRIP_KEY = 'homebase.academy-trip';
@@ -45,8 +49,15 @@ export function setOff(url: string): string {
   return `${url}#${way.toString()}`;
 }
 
-/** True once, just after coming back from the Academy: by its house, or by the browser's own way back. */
-export function cameHome(): boolean {
+export interface Homecoming {
+  /** Somebody is just back from the Academy: by its house, or by the browser's own way back. */
+  home: boolean;
+  /** What the Academy sent home with them, as it came; null if nothing. The server says what of it is any use. */
+  report: unknown;
+}
+
+/** Who is just home, and with what. It says so once: the next time it is asked, nobody is. */
+export function comingHome(): Homecoming {
   const trip = rememberedTrip();
   try {
     window.localStorage.removeItem(TRIP_KEY);
@@ -59,5 +70,28 @@ export function cameHome(): boolean {
     const { pathname, search } = window.location;
     window.history.replaceState(window.history.state, '', pathname + search);
   }
-  return trip !== null && Date.now() - trip.left < LONGEST_MS;
+  const home = trip !== null && Date.now() - trip.left < LONGEST_MS;
+  return { home, report: home && brought.get('trip') === trip.id ? readReport(brought.get('played')) : null };
+}
+
+function readReport(played: string | null): unknown {
+  if (played === null || played.length > MAX_REPORT_CHARS) return null;
+  try {
+    return JSON.parse(played) as unknown;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Hand what came home to the server. If it does not get through, nothing is said and nothing is kept: the Academy
+ * sends the last two weeks every time, so the next homecoming brings it again.
+ */
+export async function handIn(report: unknown): Promise<void> {
+  try {
+    await api('POST', '/academy/arrive', { report });
+    await store.sync();
+  } catch {
+    // The next trip brings it again.
+  }
 }

@@ -1,32 +1,39 @@
-import { and, eq, gte, inArray, isNotNull, lte, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, gte, inArray, isNotNull, lte, sql } from 'drizzle-orm';
 import {
   ACADEMY_PROBLEM_TEXT,
   ACADEMY_SUMMARY_WEEKS,
   checkAcademyExport,
+  sittingsOf,
   summariseAcademy,
   type AcademyProblem,
+  type AcademyReport,
+  type AcademyReportPlayer,
   type AcademySessionSummary,
   type AcademySummary,
   type AcademyWorldSummary,
 } from '../../shared/academy.js';
-import { hasAccess } from '../../shared/model.js';
+import { hasAccess, type AcademyArrival } from '../../shared/model.js';
+import type { OpInput } from '../../shared/ops.js';
 import { addDays, daysBetween, type LocalDate } from '../../shared/time.js';
-import { academyLinks, academySessions, ledger, profiles } from '../db/schema.js';
+import { academyArrivals, academyLinks, academySessions, ledger, profiles } from '../db/schema.js';
 import { auditLog, bumpRevision, Reject, type Ctx } from './context.js';
 import { post, spendable } from './ledger.js';
 
 /**
- * Bringing a child's Training Academy progress into HOMEBASE, from a file a grown-up saved in the Academy.
+ * Bringing a child's Training Academy progress into HOMEBASE. There are two ways in.
  *
- * Nothing reaches HOMEBASE from the Academy by itself: the two never talk. A grown-up saves an export file there,
- * chooses the child here, says yes, and sends it. The file is checked from scratch on the server (see
- * shared/academy.ts) and boiled down to one small total per sitting. The player's made-up id links the file to the
- * child; the nickname typed in the Academy is never read.
+ * With a file: a grown-up saves an export in the Academy, chooses the child here, says yes, and sends it. The file
+ * is checked from scratch on the server (see shared/academy.ts) and boiled down to one small total per sitting. The
+ * player's made-up id links the file to the child; the nickname typed in the Academy is never read.
+ *
+ * With the boat: where a grown-up has switched it on in the Academy, the screen brings the same totals home each
+ * time it comes back. The two sites still never talk to each other. A player counts for a child only once a parent
+ * has said, here, which child they are.
  *
  * Stars, where a family has switched them on, are for taking part: a set number for each finished sitting, up to a
  * daily limit. Never for being right, being quick, or doing the same thing over and over. The rules:
  *
- *   - Whether a sitting earns is decided once, at the import where it is first seen finished, by the settings of
+ *   - Whether a sitting earns is decided once, when it is first seen finished, by the settings of
  *     that moment. A sitting brought in while stars were off does not earn later when they are switched on.
  *   - The daily limit counts every star already given for sittings on that day, in earlier imports too.
  *   - A sitting dated in the future, or more than 60 days ago, is kept but does not earn.
@@ -109,6 +116,10 @@ async function ensureLink(ctx: Ctx, profileId: string, playerId: string): Promis
     consentBy: ctx.actor.userId,
     consentAt: ctx.now,
   });
+  // However they came to be named, nobody needs to be asked who they are any more.
+  await ctx.tx
+    .delete(academyArrivals)
+    .where(and(eq(academyArrivals.householdId, ctx.household.id), eq(academyArrivals.playerId, playerId)));
   return 'made';
 }
 
@@ -160,7 +171,21 @@ export async function importAcademy(ctx: Ctx, input: AcademyImportInput): Promis
   const profileId = input.profileId;
   const link = await ensureLink(ctx, profileId, file.profile.id);
 
-  const incoming = summariseAcademy(file, ctx.household.timeZone);
+  const result = await recordSittings(ctx, profileId, summariseAcademy(file, ctx.household.timeZone));
+  await auditLog(ctx, 'academy.imported', { profileId, linked: link === 'made', ...result });
+  await bumpRevision(ctx);
+  return result;
+}
+
+/**
+ * Put a linked child's sittings in the record, and give what they earn. Both ways in end here, the file and the
+ * boat, so a sitting that comes by both is one sitting, paid once.
+ */
+async function recordSittings(
+  ctx: Ctx,
+  profileId: string,
+  incoming: AcademySessionSummary[],
+): Promise<AcademyImportResult> {
   const stored = await ctx.tx
     .select({
       sessionId: academySessions.sessionId,
@@ -274,7 +299,7 @@ export async function importAcademy(ctx: Ctx, input: AcademyImportInput): Promis
     .update(academyLinks)
     .set({ lastImportAt: ctx.now })
     .where(and(eq(academyLinks.profileId, profileId), eq(academyLinks.householdId, ctx.household.id)));
-  const result: AcademyImportResult = {
+  return {
     sessions: {
       new: added.size,
       updated: moved.length,
@@ -282,9 +307,110 @@ export async function importAcademy(ctx: Ctx, input: AcademyImportInput): Promis
     },
     stars: { granted, heldBackByCap },
   };
-  await auditLog(ctx, 'academy.imported', { profileId, linked: link === 'made', ...result });
-  await bumpRevision(ctx);
-  return result;
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// With the boat
+// ---------------------------------------------------------------------------------------------------------------------
+
+/** Players nobody has named that a family's record holds at once: every device's front door has room for eight. */
+const MAX_ARRIVALS = 16;
+
+export interface AcademyArriveResult {
+  sessions: { new: number; updated: number };
+  stars: { granted: number };
+}
+
+/**
+ * The screen has come home from the Academy and says what was played there.
+ *
+ * Any screen of the family's may bring this, a wall in child mode included, because it is a child who sails. It
+ * can do two things. For a player a parent has linked to a child, it adds that child's new sittings, by the same
+ * rules as a file. For any other player it notes the picture they chose and the day, so that a parent can be asked
+ * who they are; what they played is not kept. The Academy sends the last two weeks each time, so nothing is lost
+ * by a homecoming that did not get through, and nothing is gained by one that is sent twice.
+ */
+export async function arriveFromAcademy(ctx: Ctx, report: AcademyReport): Promise<AcademyArriveResult> {
+  if (!ctx.household.settings.academy.enabled)
+    throw new Reject('not_allowed_now', 'The Academy is switched off here.');
+  const links = await ctx.tx
+    .select({ playerId: academyLinks.playerId, profileId: academyLinks.profileId, away: profiles.archivedAt })
+    .from(academyLinks)
+    .innerJoin(profiles, eq(profiles.id, academyLinks.profileId))
+    .where(eq(academyLinks.householdId, ctx.household.id));
+  const childOf = new Map(links.map((link) => [link.playerId, link]));
+  const total: AcademyArriveResult = { sessions: { new: 0, updated: 0 }, stars: { granted: 0 } };
+  let changed = false;
+
+  for (const player of report.players) {
+    const link = childOf.get(player.id);
+    if (!link) {
+      if (player.sittings.length > 0) changed = (await noteArrival(ctx, player)) || changed;
+      continue;
+    }
+    if (link.away) continue;
+    const result = await recordSittings(ctx, link.profileId, sittingsOf(player, ctx.household.timeZone));
+    if (result.sessions.new + result.sessions.updated === 0) continue;
+    changed = true;
+    total.sessions.new += result.sessions.new;
+    total.sessions.updated += result.sessions.updated;
+    total.stars.granted += result.stars.granted;
+    await auditLog(ctx, 'academy.arrived', { profileId: link.profileId, ...result });
+  }
+  if (changed) await bumpRevision(ctx);
+  return total;
+}
+
+/** Remember that somebody nobody has named was here. Returns whether that is news to a parent. */
+async function noteArrival(ctx: Ctx, player: AcademyReportPlayer): Promise<boolean> {
+  const waiting = await ctx.tx
+    .select()
+    .from(academyArrivals)
+    .where(eq(academyArrivals.householdId, ctx.household.id));
+  const before = waiting.find((arrival) => arrival.playerId === player.id);
+  if (!before && waiting.length >= MAX_ARRIVALS) return false;
+  await ctx.tx
+    .insert(academyArrivals)
+    .values({
+      householdId: ctx.household.id,
+      playerId: player.id,
+      picture: player.picture,
+      lastSeenAt: ctx.now,
+    })
+    .onConflictDoUpdate({
+      target: [academyArrivals.householdId, academyArrivals.playerId],
+      set: { picture: player.picture, lastSeenAt: ctx.now },
+    });
+  return !before || before.picture !== player.picture;
+}
+
+export async function listAcademyArrivals(ctx: Ctx): Promise<AcademyArrival[]> {
+  const rows = await ctx.tx
+    .select()
+    .from(academyArrivals)
+    .where(eq(academyArrivals.householdId, ctx.household.id))
+    .orderBy(desc(academyArrivals.lastSeenAt), asc(academyArrivals.playerId));
+  return rows.map((row) => ({
+    playerId: row.playerId,
+    picture: row.picture,
+    lastSeenAt: row.lastSeenAt.toISOString(),
+  }));
+}
+
+/**
+ * A parent says which child a player is, and yes to keeping what they play. Only somebody who has really been here
+ * can be named: the player has to be one the Academy has told of.
+ */
+export async function linkAcademyPlayer(ctx: Ctx, input: OpInput<'academy.link'>): Promise<void> {
+  await loadChild(ctx, input.profileId);
+  const here = and(
+    eq(academyArrivals.householdId, ctx.household.id),
+    eq(academyArrivals.playerId, input.playerId),
+  );
+  const waiting = await ctx.tx.select().from(academyArrivals).where(here).limit(1);
+  const link = waiting[0] ? await ensureLink(ctx, input.profileId, input.playerId) : null;
+  if (link === null) throw new Reject('not_found', 'Nobody by that picture is waiting to be named.');
+  await auditLog(ctx, 'academy.linked', { profileId: input.profileId });
 }
 
 /**

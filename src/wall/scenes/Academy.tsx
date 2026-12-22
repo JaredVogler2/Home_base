@@ -15,7 +15,8 @@ import styles from './Academy.module.css';
  * The Academy is its own place, on its own address, with its own saved games; HOMEBASE does not reach into it.
  * This room is the jetty: one big boat to tap, which takes the whole screen there. Nothing about the child goes
  * with it — no name, no token. What does go is where the wall is, so that the Academy can show a picture of a
- * house that leads back here, and bring the screen back by itself when nobody is there any more (see ../trip).
+ * house that leads back here, and bring the screen back by itself when nobody is there any more. It may send home
+ * a short account of what was played, if a grown-up has switched that on there (see ../trip).
  *
  * An Academy from before it could do that shows no house; the browser's own way back works as it always did.
  */

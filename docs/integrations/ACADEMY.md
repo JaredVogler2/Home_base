@@ -2,12 +2,13 @@
 
 The Training Academy is a separate children's learning game, in its own repository, on its own address. It keeps
 every player and all their progress in the browser of the device it is played on. HOMEBASE does not reach into
-it, and it does not reach into HOMEBASE.
+it, and it does not reach into HOMEBASE: all that passes between them is what stands after the `#` of an address
+as the wall's screen goes from one to the other.
 
-This page says what joins the two today (Phase A), how a parent brings Academy progress into HOMEBASE, what a
-closer link could look like one day (Phase B, a proposal only), and what has and has not been checked.
+This page says how the wall goes there and back, the two ways a child's progress comes into HOMEBASE (with the
+boat, and from a file), and what has and has not been checked.
 
-## Phase A: what exists
+## There and back
 
 ### Going to the Academy
 
@@ -44,9 +45,60 @@ The Academy accepts an `https` address, or a plain `http` one that is inside a h
 before this change ignores what stands after the `#`; the browser's own back button or gesture still works, as does
 opening HOMEBASE again.
 
-### Bringing Academy progress into HOMEBASE (the import)
+## Progress that comes home with the boat
 
-This is the only way Academy progress reaches HOMEBASE. Nothing happens unless a parent does it.
+Off until a grown-up has said yes twice, once in each place. Setting it up, once:
+
+1. **On the wall**, sail to the Academy, open Grown-ups there, and switch on "Tell our home screen what was
+   played". The switch is there only when a home screen opened the game, and the yes is for that one address.
+2. Let the child play, and come home.
+3. **On a phone**, *Family → Training Academy → Who is this?* shows the picture they chose. Say which child it is.
+
+From then on each homecoming brings what is new. The Academy's own side is described in its `docs/ARCHITECTURE.md`
+("The way back to a family's own home screen").
+
+**What comes.** The Academy adds `played` beside `trip` in the address it goes back to:
+
+```json
+{ "v": 1, "players": [{ "id": "…", "picture": "moon",
+  "sittings": [["sitting id", "ng-same-amount-01", 1773068640000, 1, 5, 1]] }] }
+```
+
+A sitting is its id, the activity, when it began, whether it was finished, how many answers were given, and how
+many of those with help (by the rule below). It is the last two weeks, at most 120 sittings for everyone together.
+No nickname, no answers, nor whether any was right.
+
+**What the wall does with it** (`src/wall/trip.ts`). It reads it only if the number is the one it gave out for
+this trip, takes it off the address at once, and sends it to `POST /api/academy/arrive`. If that does not get
+through it says nothing and keeps nothing: the Academy sends the same two weeks next time.
+
+**What the server does with it** (`arriveFromAcademy` in `server/domain/academy.ts`):
+
+- It checks the shape from scratch (`checkAcademyReport` in `shared/academy.ts`): version 1, at most 8 players and
+  200 sittings, every id and number within limits. Anything else is refused whole. It is refused, too, when the
+  Academy is switched off in HOMEBASE.
+- **A player a parent has linked to a child:** the sittings go into the same record as a file's, by the same
+  rules (below): new ones are added, unfinished ones brought up to date, finished ones never changed, stars by the
+  family's own settings and never twice. A sitting that comes by boat and by file is one sitting.
+- **Anybody else:** only that somebody with this picture was here, and when (table `academy_arrivals`, at most 16).
+  What they played is not kept. If nobody names them, they are forgotten 60 days after they were last here.
+- Naming somebody (the `academy.link` operation) is for parents, is a yes to keeping what they play, and works only
+  for a player who has really come home. What was played in the two weeks before arrives with the next homecoming.
+
+**What it is not.** It is not proof. A report comes from a browser in the family's own kitchen, and whoever can use
+the wall could make one up, as they could edit a file. That is why it is never asked how many stars anything is
+worth, and why the daily limit is the server's. It brings only what was played in the browser of a screen that
+the boat sailed from: a child who plays on a tablet of their own is brought in with a file.
+
+**Why this way.** An earlier version of this page proposed a pairing code, a credential kept in the Academy, and an
+event sent to HOMEBASE for each finished sitting. That needs the Academy to be allowed to talk to another server,
+and a lasting key in a child's browser. The way home was already there and needs neither: the Academy's
+Content-Security-Policy still lets it talk to nobody. What is given up is that nothing arrives until the screen
+comes home.
+
+## Progress from a file (the import)
+
+For play on another device, or for a family that would rather do it by hand.
 
 For a parent, step by step:
 
@@ -101,7 +153,8 @@ multiple-choice question it has taken that choice away. An answer with any of th
 answer is **independent**. These are the same three things the Academy counts as an assisted answer. The stage
 (the Academy's "guided" practice or the child's own go) is not used. What counts is the help actually given.
 
-**What is not kept:** the Academy nickname, the avatar, the answers given, whether they were right, any per-answer
+**What is not kept:** the Academy nickname, the avatar (but for a player nobody has named yet, above), the answers
+given, whether they were right, any per-answer
 or per-sitting timing, the Academy's diagnostic tallies, its skill ids and its settings. None of these are copied
 out of the file. The file itself is not stored. No HOMEBASE history event is written per sitting, so the import
 adds no new tracking. The only record of the import is one audit entry with the counts.
@@ -135,7 +188,8 @@ import shows `linked: false` and nothing else. Nothing is invented to fill the g
 - **Unlink** (the `academy.unlink` operation, for parents) deletes the child's link and **every Academy sitting**
   stored for that child, and writes an audit entry. Stars already given stay in the ledger and in the child's
   wallet and lifetime totals. Rewards are not taken back.
-- After unlinking, the same or a different player can be linked by importing again. Sittings that were paid for
+- After unlinking, the same or a different player can be linked by importing again, or by naming them again when
+  they next come home with the boat (switch it off in the Academy to stop them being asked about). Sittings that were paid for
   before are not paid again.
 - If a child's profile is ever deleted outright, its link and sittings go with it (database cascade).
 - Nothing is ever deleted in the Academy. Its data is on the child's device, under the family's control there.
@@ -143,55 +197,7 @@ import shows `linked: false` and nothing else. Nothing is invented to fill the g
 ### A child who never links
 
 A child can play the Academy without any of this. HOMEBASE works the same whether or not a child is linked, and
-the import can be ignored for good.
-
-## Phase B: a proposal only
-
-> **None of Phase B is implemented.** It would need changes to the Academy repository, which needs its owner's
-> explicit permission. Nothing in HOMEBASE assumes it will happen.
-
-The aim would be for finished sittings to reach HOMEBASE without a parent moving files, while keeping everything
-Phase A promises. A minimal design:
-
-1. **Opt-in, pseudonymous binding.** A parent starts it from the HOMEBASE parent page. HOMEBASE shows a one-time
-   pairing code. A grown-up enters it in the Academy's grown-ups' area for one player. The binding links the
-   Academy player's made-up id to one HOMEBASE household and child. No names or emails cross over. Either side can
-   undo it, and undoing it in HOMEBASE has the same effect as today's unlink.
-2. **Short-lived, scoped credentials.** Pairing gives the Academy a credential that can do one thing: post events
-   for that one child of that one household. It expires within days and is renewed with the pairing, never kept
-   for good. The server stores only a hash. A parent can revoke it from the parent page.
-3. **A minimal, versioned event contract.** One event per finished sitting:
-
-   ```json
-   {
-     "event_id": "uuid made by the Academy, unique for ever",
-     "schema_version": 1,
-     "binding": { "household": "…", "profile": "…", "player": "the Academy's made-up id" },
-     "activity": "ng-give-01",
-     "session": {
-       "id": "the Academy's sitting id",
-       "completed": true,
-       "attempts": 7,
-       "supported": 2
-     },
-     "occurred_at": "2026-03-09T15:04:00Z"
-   }
-   ```
-
-   `supported` follows the same rule as Phase A (hint, grown-up or retry). There are no answers, correctness,
-   timings or scores. Unknown `schema_version`s are refused, not guessed at.
-4. **Strict origin checks.** The endpoint accepts only the Academy's allow-listed origin, uses CORS only for that
-   origin, needs the scoped credential, and is rate-limited per binding. The binding in the event must match the
-   one the credential was issued for.
-5. **Idempotent processing.** `event_id` and the sitting id are unique per household. A replayed or duplicated
-   event changes nothing, exactly like a second import of the same file. Credit uses the same ledger key
-   (`academy:<sittingId>`), so a sitting that arrives once by file and once by event is still paid once.
-6. **Browser-supplied stars are never trusted.** The event says what happened, never what it is worth. Anything
-   running in a child's browser can be changed by whoever holds the device. The number of stars, the daily cap,
-   the 60-day window and the spend rate are all decided on the HOMEBASE server from the family's own settings.
-   An event that names a number of stars is refused.
-
-Until then, the file import is the one supported path.
+both ways of bringing progress in can be ignored for good.
 
 ## Verified / not verified
 
@@ -210,9 +216,15 @@ Until then, the file import is the one supported path.
 - That a sitting record has no island field, and that every activity in `src/content/packs/*.json` and
   `src/content/lessons.lock.json` starts with its island's two-letter prefix.
 - `X-Frame-Options: DENY` and `frame-ancestors 'none'`, from the Academy's `vercel.json`.
+- The whole trip with progress, on 2026-12-22, by hand-written script in one browser with both real programs running
+  on one machine: an activity played to its end, the switch turned on, the way home, the picture named on a phone,
+  the next trip's sitting and stars, and nothing more on the trip after. Each side's part is in its own tests:
+  `tests/client/trip.test.ts`, `tests/server/academy.test.ts` ("what comes home with the boat") and
+  `e2e/records.spec.ts` here; `e2e/house.spec.ts` and `tests/game/report.test.ts` in the Academy.
 
 **Not verified:**
 
+- The trip with progress between the two deployed sites, or on the display.
 - An export made by the live, deployed Academy. HOMEBASE's tests use synthetic files built the way `buildBundle`
   builds them. The Academy's `transfer.ts` cannot be imported from HOMEBASE's tests without the Academy's own
   build setup (it uses an `@/` path alias), so `buildBundle` itself was not called.

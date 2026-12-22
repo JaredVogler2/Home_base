@@ -54,6 +54,8 @@ const ACTION_WORDS: Record<string, string> = {
   'media.added': 'A photo was added',
   'media.removed': 'A photo was removed',
   'academy.imported': 'Academy progress was brought in',
+  'academy.arrived': 'Academy progress came home with the boat',
+  'academy.linked': 'An Academy player was matched to a child',
   'academy.unlinked': 'The Academy was disconnected for a child',
   'history.forgot': 'A line of the day-by-day record was forgotten',
   'profile.created': 'A child was added',

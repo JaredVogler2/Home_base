@@ -353,6 +353,14 @@ export const OPS = {
   'calendar.rule.remove': op('guardian', v.object({ ruleId: id })),
   'media.update': op('guardian', v.object({ mediaId: id, inSlideshow: v.boolean() })),
   'media.remove': op('guardian', v.object({ mediaId: id })),
+  'academy.link': op(
+    'guardian',
+    v.object({
+      profileId: id,
+      playerId: v.pipe(v.string(), v.minLength(1), v.maxLength(120)),
+      consent: v.literal(true),
+    }),
+  ),
   'academy.unlink': op('guardian', v.object({ profileId: id })),
   'history.forget': op('guardian', v.object({ eventId: id })),
 

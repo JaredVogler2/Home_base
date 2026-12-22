@@ -4,7 +4,7 @@ import type { AcademySummary } from '../../shared/academy.js';
 import { newId } from '../../shared/ids.js';
 import { asSystem } from '../../server/db/client.js';
 import { academySessions, audit, ledger } from '../../server/db/schema.js';
-import type { AcademyImportResult } from '../../server/domain/academy.js';
+import type { AcademyArriveResult, AcademyImportResult } from '../../server/domain/academy.js';
 import { makeAcademyExport, type FixtureSession } from '../shared/academy-fixture.js';
 import {
   addChild,
@@ -482,5 +482,214 @@ describe('the parents’ summary', () => {
     expect((await wall.get(`/academy/summary?profileId=${kit}`)).status).toBe(403);
     const other = await newFamily(server);
     expect((await other.parent.get(`/academy/summary?profileId=${kit}`)).status).toBe(404);
+  });
+});
+
+describe('what comes home with the boat', () => {
+  type Sitting = [
+    id: string,
+    lesson: string,
+    startedAt: number,
+    finished: number,
+    attempts: number,
+    supported: number,
+  ];
+  const at = (iso: string) => new Date(iso).getTime();
+  const sat = (id: string, day: string, finished = 1, attempts = 4, supported = 1): Sitting => [
+    id,
+    'ng-give-01',
+    at(`${day}T21:00:00Z`),
+    finished,
+    attempts,
+    supported,
+  ];
+  const report = (...players: { id: string; picture?: string; sittings: unknown[] }[]) => ({
+    v: 1,
+    players: players.map((player) => ({ picture: 'sun', ...player })),
+  });
+  const arrive = (browser: Browser, sent: unknown) =>
+    browser.post<AcademyArriveResult & Refusal>('/academy/arrive', { report: sent });
+
+  async function familyAtTheAcademy() {
+    const family = await newFamily(server);
+    await family.parent.do('household.settings', {
+      patch: { academy: { url: 'https://training-academy-dun.vercel.app/', enabled: true } },
+    });
+    const kit = await addChild(family, 'Kit');
+    const wall = await pairWall(family);
+    return { family, kit, wall };
+  }
+
+  it('asks a parent who somebody is, and keeps nothing of what they played until it is answered', async () => {
+    const { family, kit, wall } = await familyAtTheAcademy();
+    const player = newId();
+    const sent = report({ id: player, picture: 'moon', sittings: [sat('b-1', '2026-03-09')] });
+    expect((await arrive(wall, sent)).body).toEqual({
+      sessions: { new: 0, updated: 0 },
+      stars: { granted: 0 },
+    });
+    const before = await family.parent.pull();
+    expect(before.academyArrivals).toEqual([
+      { playerId: player, picture: 'moon', lastSeenAt: '2026-03-10T18:00:00.000Z' },
+    ]);
+    expect(before.academyLinks).toEqual([]);
+    expect(await storedSittings(family.householdId, kit)).toEqual([]);
+    // The wall itself, and a helper, are not told of them.
+    expect((await wall.pull()).academyArrivals).toBeUndefined();
+    expect((await (await helperOf(family)).pull()).academyArrivals).toBeUndefined();
+
+    await family.parent.do('academy.link', { profileId: kit, playerId: player, consent: true });
+    const after = await family.parent.pull();
+    expect(after.academyArrivals).toEqual([]);
+    expect(after.academyLinks).toEqual([{ profileId: kit, playerId: player, lastImportAt: null }]);
+
+    // From the next homecoming on, what they play is Kit's.
+    expect((await arrive(wall, sent)).body.sessions).toEqual({ new: 1, updated: 0 });
+    expect(await storedSittings(family.householdId, kit)).toMatchObject([
+      {
+        sessionId: 'b-1',
+        world: 'number-garden',
+        lessonId: 'ng-give-01',
+        localDate: '2026-03-09',
+        completed: true,
+        attempts: 4,
+        independent: 3,
+        supported: 1,
+      },
+    ]);
+  });
+
+  it('gives stars by the family’s own rules, up to the daily limit, and once however often it is sent', async () => {
+    const { family, kit, wall } = await familyAtTheAcademy();
+    await participation(family, { enabled: true, starsPerSession: 2, dailyCap: 5 });
+    const player = newId();
+    await arrive(wall, report({ id: player, sittings: [sat('c-0', '2026-03-10', 0)] }));
+    await family.parent.do('academy.link', { profileId: kit, playerId: player, consent: true });
+    const sent = report({
+      id: player,
+      sittings: [
+        sat('c-1', '2026-03-10'),
+        sat('c-2', '2026-03-10'),
+        sat('c-3', '2026-03-10'),
+        sat('c-4', '2026-03-10'),
+        sat('c-5', '2026-03-10', 0),
+      ],
+    });
+    expect((await arrive(wall, sent)).body).toEqual({
+      sessions: { new: 5, updated: 0 },
+      stars: { granted: 5 },
+    });
+    const revision = (await family.parent.pull()).rev;
+    expect((await arrive(wall, sent)).body).toEqual({
+      sessions: { new: 0, updated: 0 },
+      stars: { granted: 0 },
+    });
+    const snapshot = await family.parent.pull();
+    expect(walletOf(snapshot, kit)).toMatchObject({ available: 5, lifetime: 5 });
+    expect(snapshot.rev, 'nothing new is no news to any screen').toBe(revision);
+
+    // The same sitting in an export file is the same sitting.
+    const file = makeAcademyExport({
+      playerId: player,
+      sessions: [{ id: 'c-1', startedAt: '2026-03-10T21:00:00Z', lessonId: 'ng-give-01' }],
+    });
+    expect(await imported(family.parent, kit, file)).toEqual({
+      sessions: { new: 0, updated: 0, alreadyHad: 1 },
+      stars: { granted: 0, heldBackByCap: 0 },
+    });
+  });
+
+  it('brings a sitting left half-way up to date when it is finished, and never changes a finished one', async () => {
+    const { family, kit, wall } = await familyAtTheAcademy();
+    const player = newId();
+    await arrive(wall, report({ id: player, sittings: [sat('d-1', '2026-03-09', 0, 2, 0)] }));
+    await family.parent.do('academy.link', { profileId: kit, playerId: player, consent: true });
+    await arrive(wall, report({ id: player, sittings: [sat('d-1', '2026-03-09', 0, 2, 0)] }));
+    expect(
+      (await arrive(wall, report({ id: player, sittings: [sat('d-1', '2026-03-09', 1, 5, 1)] }))).body
+        .sessions,
+    ).toEqual({ new: 0, updated: 1 });
+    await arrive(wall, report({ id: player, sittings: [sat('d-1', '2026-03-09', 1, 90, 0)] }));
+    expect(await storedSittings(family.householdId, kit)).toMatchObject([{ attempts: 5, supported: 1 }]);
+  });
+
+  it('turns away anything that is not what the Academy sends', async () => {
+    const { family, wall } = await familyAtTheAcademy();
+    const player = newId();
+    const good = sat('e-1', '2026-03-09');
+    for (const [what, sent] of Object.entries({
+      nothing: undefined,
+      'another version': { ...report({ id: player, sittings: [good] }), v: 2 },
+      'a picture the Academy has not got': report({ id: player, picture: 'dragon', sittings: [good] }),
+      'a number of stars': report({ id: player, sittings: [[...good, 50]] }),
+      'more helped than given': report({ id: player, sittings: [sat('e-1', '2026-03-09', 1, 2, 3)] }),
+      'the same sitting twice': report({ id: player, sittings: [good, good] }),
+      'the same player twice': report({ id: player, sittings: [good] }, { id: player, sittings: [] }),
+      'an id that is not one': report({ id: '<b>', sittings: [good] }),
+      'more sittings than anyone has': report({
+        id: player,
+        sittings: Array.from({ length: 201 }, (_, index) => sat(`many-${index}`, '2026-03-09')),
+      }),
+    })) {
+      expect((await arrive(wall, sent)).status, what).toBe(400);
+    }
+    expect((await family.parent.pull()).academyArrivals).toEqual([]);
+  });
+
+  it('lets only a parent say who somebody is, only for somebody who was here, and only one to a child', async () => {
+    const { family, kit, wall } = await familyAtTheAcademy();
+    const [one, two] = [newId(), newId()];
+    await arrive(
+      wall,
+      report(
+        { id: one, sittings: [sat('f-1', '2026-03-09')] },
+        { id: two, sittings: [sat('f-2', '2026-03-09')] },
+      ),
+    );
+    const naming = (playerId: string, profileId = kit) => ({
+      profileId,
+      playerId,
+      consent: true as const,
+    });
+    expect((await wall.op('academy.link', naming(one))).status).toBe('rejected');
+    expect((await (await helperOf(family)).op('academy.link', naming(one))).status).toBe('rejected');
+    expect((await family.parent.op('academy.link', { ...naming(one), consent: false as never })).status).toBe(
+      'rejected',
+    );
+    expect((await family.parent.op('academy.link', naming('nobody-we-know'))).status).toBe('rejected');
+    const other = await familyAtTheAcademy();
+    expect((await other.family.parent.op('academy.link', naming(one, other.kit))).status).toBe('rejected');
+
+    await family.parent.do('academy.link', naming(one));
+    expect((await family.parent.op('academy.link', naming(two))).status, 'Kit has a player').toBe('rejected');
+    expect((await family.parent.pull()).academyArrivals?.map((arrival) => arrival.playerId)).toEqual([two]);
+  });
+
+  it('needs a screen of the family’s, and an Academy that is switched on', async () => {
+    const { family, wall } = await familyAtTheAcademy();
+    const sent = report({ id: newId(), sittings: [sat('g-1', '2026-03-09')] });
+    expect((await arrive(new Browser(server), sent)).status).toBe(401);
+    await family.parent.do('household.settings', { patch: { academy: { enabled: false } } });
+    expect((await arrive(wall, sent)).status).toBe(409);
+    expect((await family.parent.pull()).academyArrivals).toEqual([]);
+  });
+
+  it('forgets somebody nobody has named once they have not been back for two months', async () => {
+    const { family, wall } = await familyAtTheAcademy();
+    await arrive(wall, report({ id: newId(), sittings: [sat('h-1', '2026-03-09')] }));
+    const started = server.clock.now();
+    try {
+      // Opened now and then, as a phone is, so that it stays signed in.
+      for (const day of ['2026-03-25', '2026-04-12']) {
+        server.clock.set(`${day}T18:00:00Z`);
+        await family.parent.pull();
+      }
+      server.clock.set('2026-05-01T18:00:00Z');
+      expect((await family.parent.pull()).academyArrivals).toHaveLength(1);
+      server.clock.set('2026-05-12T18:00:00Z');
+      expect((await family.parent.pull()).academyArrivals).toEqual([]);
+    } finally {
+      server.clock.set(started.toISOString());
+    }
   });
 });

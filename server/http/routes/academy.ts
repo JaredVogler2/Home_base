@@ -1,17 +1,30 @@
 import { Hono } from 'hono';
 import * as v from 'valibot';
-import { ACADEMY_SUMMARY_WEEKS, MAX_ACADEMY_FILE_CHARS } from '../../../shared/academy.js';
+import {
+  ACADEMY_SUMMARY_WEEKS,
+  checkAcademyReport,
+  MAX_ACADEMY_FILE_CHARS,
+  MAX_REPORT_CHARS,
+} from '../../../shared/academy.js';
 import { isUuid } from '../../../shared/ids.js';
 import type { Rejection } from '../../../shared/ops.js';
-import { AcademyFileRejected, academySummary, importAcademy } from '../../domain/academy.js';
+import { attempt, LIMITS } from '../../auth/rate-limit.js';
+import { asSystem } from '../../db/client.js';
+import {
+  AcademyFileRejected,
+  academySummary,
+  arriveFromAcademy,
+  importAcademy,
+} from '../../domain/academy.js';
 import { Reject } from '../../domain/context.js';
 import { readJson, requireSession, withHousehold, type AppEnv } from '../env.js';
-import { badRequest, HttpError, type ErrorCode } from '../errors.js';
+import { badRequest, HttpError, tooMany, type ErrorCode } from '../errors.js';
 
 /**
- * Training Academy progress, brought in by a parent from a file.
+ * Training Academy progress: brought in by a parent from a file, or by the wall as it comes home.
  *
  *   POST /academy/import    { profileId, consent: true, file }  — a parent only; says what was added
+ *   POST /academy/arrive    { report }                          — any screen, as it comes home from the Academy
  *   GET  /academy/summary   ?profileId=…&weeks=…                — parents and carers; practice by island
  *
  * The file is the Academy's own export, sent as it is. Everything about it is checked here: nothing the phone
@@ -60,6 +73,25 @@ academyRoutes.post('/import', async (c) => {
   const { profileId, consent, file } = parsed.output;
   const result = await answering(() =>
     withHousehold(c, 'guardian', (ctx) => importAcademy(ctx, { profileId, consent, file }), { lock: true }),
+  );
+  return c.json(result);
+});
+
+/**
+ * The wall is home from the Academy. It has no grown-up with it, so what it says can only add to a child a parent
+ * has already linked, and never says what anything is worth.
+ */
+academyRoutes.post('/arrive', async (c) => {
+  const session = requireSession(c);
+  const limited = await asSystem(c.get('database'), (tx) =>
+    attempt(tx, `academy-arrival:${session.householdId}`, LIMITS.academyArrival, c.get('now')),
+  );
+  if (!limited.allowed) throw tooMany(limited.retryAfter);
+  const body = (await readJson(c, MAX_REPORT_CHARS + 1024)) as { report?: unknown } | null;
+  const report = checkAcademyReport(body?.report);
+  if (!report) throw badRequest('That is not what the Academy sends.');
+  const result = await answering(() =>
+    withHousehold(c, 'child', (ctx) => arriveFromAcademy(ctx, report), { lock: true }),
   );
   return c.json(result);
 });
