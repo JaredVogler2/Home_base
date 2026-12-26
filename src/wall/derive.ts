@@ -62,6 +62,28 @@ export function isToDo(occurrence: Occurrence): boolean {
   );
 }
 
+/** How many missions the tray under the board shows (the latest ones). */
+const TRAY = 8;
+
+/**
+ * Where each of a child's missions is pinned. What is still to do is on the board, a few at a time. What is done is
+ * never lost sight of: while there is more to do it is in the tray along the bottom, and so is one that waits for a
+ * grown-up, or for the signal, when the board is full without it. When everything is done the finished ones have the
+ * board to themselves.
+ */
+export function pinned(
+  missions: readonly Occurrence[],
+  limit: number,
+): { board: Occurrence[]; tray: Occurrence[] } {
+  const finished = missions.filter(isDone);
+  const waiting = missions.filter((mission) => !isDone(mission));
+  if (waiting.length === 0) return { board: finished.slice(0, limit), tray: [] };
+  return {
+    board: waiting.slice(0, limit),
+    tray: [...finished, ...waiting.slice(limit).filter(isSent)].slice(-TRAY),
+  };
+}
+
 export function boardOf(
   view: Snapshot,
   who: string | null,

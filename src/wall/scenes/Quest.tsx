@@ -4,7 +4,7 @@ import { P } from '../../art/palette';
 import { ActionPicture } from '../../art/pictures';
 import { CloseGlyph, HandGlyph, TickGlyph } from '../chrome/chrome';
 import { useWall } from '../context';
-import { childById, isDone, isSent, isToDo, missionsFor } from '../derive';
+import { childById, isDone, isSent, isToDo, missionsFor, pinned } from '../derive';
 import type { Box } from '../home/layout';
 import { tock } from '../voice/lines';
 import { Badge, BigButton, Stars } from './bits';
@@ -21,23 +21,13 @@ import { Who } from './Who';
  * Nothing here can be lost: a mission not done simply is not done, and tomorrow is another board.
  */
 
-/** How many finished missions the tray shows (the latest ones). */
-const TRAY = 8;
-
 export function Quest({ origin }: { origin: Box | null }) {
   const wall = useWall();
   const { view, who, nowMs } = wall;
   const child = childById(view, who);
   const [openId, setOpenId] = useState<string | null>(null);
   const missions = who ? missionsFor(view, who, nowMs) : [];
-  const limit = Math.max(view.household.settings.quest.showAtOnce, 3);
-  // What is still to do is on the board, a few at a time. What is done is never lost sight of: while there is
-  // more to do it moves to the tray along the bottom, each with its tick; when everything is done the finished
-  // cards have the board to themselves.
-  const finished = missions.filter(isDone);
-  const waiting = missions.filter((mission) => !isDone(mission));
-  const shown = waiting.length > 0 ? waiting.slice(0, limit) : finished.slice(0, limit);
-  const tray = waiting.length > 0 ? finished.slice(-TRAY) : [];
+  const { board, tray } = pinned(missions, Math.max(view.household.settings.quest.showAtOnce, 3));
   const open = missions.find((mission) => mission.id === openId) ?? null;
   const toDo = missions.filter(isToDo).length;
 
@@ -67,8 +57,8 @@ export function Quest({ origin }: { origin: Box | null }) {
         </div>
       ) : (
         <div className={styles.board}>
-          <ul className={styles.cards} data-count={shown.length}>
-            {shown.map((mission, index) => (
+          <ul className={styles.cards} data-count={board.length}>
+            {board.map((mission, index) => (
               <li
                 key={mission.id}
                 style={
@@ -91,26 +81,31 @@ export function Quest({ origin }: { origin: Box | null }) {
           </ul>
           {tray.length > 0 && (
             <ul className={styles.tray} data-testid="done-tray" aria-label="Done today">
-              {tray.map((mission) => (
-                <li key={mission.id}>
-                  <button
-                    type="button"
-                    className={styles.stamp}
-                    aria-label={`${mission.title}: done`}
-                    data-testid={`done-${mission.title}`}
-                    onClick={() => {
-                      wall.sound('tap');
-                      setOpenId(mission.id);
-                      wall.tell(tock.missionDone(mission.title), 'cheer');
-                    }}
-                  >
-                    <ActionPicture id={mission.picture} />
-                    <span className={styles.stampTick}>
-                      <Badge kind="done" />
-                    </span>
-                  </button>
-                </li>
-              ))}
+              {tray.map((mission) => {
+                const sent = isSent(mission);
+                return (
+                  <li key={mission.id}>
+                    <button
+                      type="button"
+                      className={styles.stamp}
+                      data-state={sent ? 'sent' : 'done'}
+                      aria-label={`${mission.title}: ${sent ? 'waiting for a grown-up' : 'done'}`}
+                      data-testid={`${sent ? 'mission' : 'done'}-${mission.title}`}
+                      onClick={() => {
+                        wall.sound('tap');
+                        setOpenId(mission.id);
+                        if (sent) wall.tell(tock.mission(mission), 'point');
+                        else wall.tell(tock.missionDone(mission.title), 'cheer');
+                      }}
+                    >
+                      <ActionPicture id={mission.picture} />
+                      <span className={styles.stampTick}>
+                        <Badge kind={sent ? 'waiting' : 'done'} />
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
             </ul>
           )}
         </div>

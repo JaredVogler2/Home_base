@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Occurrence, Redemption, Snapshot, Weather } from '../../shared/model';
-import { gladTidings, wearFor } from '../../src/wall/derive';
+import { gladTidings, pinned, wearFor } from '../../src/wall/derive';
 import { keepsUp, summarise } from '../../src/wall/pace';
 
 const weather = (patch: Partial<Weather>): Weather => ({
@@ -67,6 +67,38 @@ const mission = (patch: Partial<Occurrence>): Occurrence =>
 
 const treat = (patch: Partial<Redemption>): Redemption =>
   ({ id: 'r1', profileId: KIT, status: 'requested', title: 'Family game', ...patch }) as Redemption;
+
+describe('where a mission is pinned', () => {
+  const ids = (missions: Occurrence[]) => missions.map((each) => each.id);
+  const toDo = (count: number) =>
+    Array.from({ length: count }, (_, n) => mission({ id: `to-do-${n + 1}`, status: 'available' }));
+  const sent = mission({ id: 'sent', status: 'submitted' });
+  const done = mission({ id: 'done', status: 'approved' });
+
+  it('is on the board while it waits for a grown-up, where there is room', () => {
+    const { board, tray } = pinned([...toDo(4), sent, done], 5);
+    expect(ids(board)).toEqual(['to-do-1', 'to-do-2', 'to-do-3', 'to-do-4', 'sent']);
+    expect(ids(tray)).toEqual(['done']);
+  });
+
+  it('is in the tray when the board is full: what a child has done never drops out of sight', () => {
+    const { board, tray } = pinned([...toDo(5), sent, done], 5);
+    expect(ids(board)).toEqual(['to-do-1', 'to-do-2', 'to-do-3', 'to-do-4', 'to-do-5']);
+    expect(ids(tray)).toEqual(['done', 'sent']);
+  });
+
+  it('is still to come, not in the tray, when it is one to do that the board has no room for yet', () => {
+    const { board, tray } = pinned(toDo(7), 5);
+    expect(board).toHaveLength(5);
+    expect(tray).toEqual([]);
+  });
+
+  it('is on the board again when everything is done', () => {
+    const { board, tray } = pinned([done, mission({ id: 'done-too', status: 'approved' })], 5);
+    expect(ids(board)).toEqual(['done', 'done-too']);
+    expect(tray).toEqual([]);
+  });
+});
 
 describe('glad tidings', () => {
   it('has nothing to say when nobody is at the wall, or the household changed underneath', () => {
