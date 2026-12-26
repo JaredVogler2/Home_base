@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
 import { RETURN_REASONS, type Occurrence } from '../../../shared/model';
-import { actionInfo } from '../../../shared/pictures';
 import { P } from '../../art/palette';
 import { ActionPicture } from '../../art/pictures';
 import { CloseGlyph, HandGlyph, TickGlyph } from '../chrome/chrome';
 import { useWall } from '../context';
 import { childById, isDone, isSent, isToDo, missionsFor } from '../derive';
 import type { Box } from '../home/layout';
+import { tock } from '../voice/lines';
 import { Badge, BigButton, Stars } from './bits';
 import { Frame, Sheet } from './Frame';
 import { GentleTimer } from './GentleTimer';
@@ -20,9 +20,6 @@ import { Who } from './Who';
  * doing (the block dropping into the box), Tock says it, and there is one very large button for "I did it".
  * Nothing here can be lost: a mission not done simply is not done, and tomorrow is another board.
  */
-
-const sayOf = (mission: Occurrence): string =>
-  mission.say ?? (actionInfo(mission.picture).say || mission.title);
 
 /** How many finished missions the tray shows (the latest ones). */
 const TRAY = 8;
@@ -46,13 +43,13 @@ export function Quest({ origin }: { origin: Box | null }) {
 
   useEffect(() => {
     if (!child) {
-      wall.tell('Who is here? Tap your picture.', 'wave');
+      wall.tell(tock.whoIsHere, 'wave');
     } else if (missions.length === 0) {
-      wall.tell(`No missions today, ${child.nickname}.`, 'idle');
+      wall.tell(tock.noMissions(child), 'idle');
     } else if (toDo === 0) {
-      wall.tell(`All done, ${child.nickname}!`, 'cheer');
+      wall.tell(tock.allDone(child), 'cheer');
     } else {
-      wall.tell(`${child.nickname}, tap a picture.`, 'point');
+      wall.tell(tock.tapAPicture(child), 'point');
     }
     // Said once on arriving and when the child changes; not every time a star arrives.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -84,7 +81,7 @@ export function Quest({ origin }: { origin: Box | null }) {
                   onTap={() => {
                     wall.sound('tap');
                     setOpenId(mission.id);
-                    wall.tell(sayOf(mission), 'point');
+                    wall.tell(tock.mission(mission), 'point');
                     if (mission.status === 'available')
                       wall.ask('occurrence.start', { occurrenceId: mission.id, profileId: child.id });
                   }}
@@ -104,7 +101,7 @@ export function Quest({ origin }: { origin: Box | null }) {
                     onClick={() => {
                       wall.sound('tap');
                       setOpenId(mission.id);
-                      wall.tell(`${mission.title}. Done!`, 'cheer');
+                      wall.tell(tock.missionDone(mission.title), 'cheer');
                     }}
                   >
                     <ActionPicture id={mission.picture} />
@@ -211,10 +208,10 @@ function MissionSheet({
     if (mission.verification === 'auto') {
       wall.sound(mission.stars > 0 ? 'star' : 'done');
       wall.celebrate();
-      wall.tell('You did it!', 'cheer');
+      wall.tell(tock.youDidIt, 'cheer');
     } else {
       wall.sound('sent');
-      wall.tell('Well done! A grown-up will come and see.', 'cheer');
+      wall.tell(tock.wellDone, 'cheer');
     }
   };
 
@@ -274,7 +271,7 @@ function MissionSheet({
                 word={wall.labels}
                 onDone={() => {
                   wall.sound('done');
-                  wall.tell('Time is up. All done?', 'cheer');
+                  wall.tell(tock.timeIsUp, 'cheer');
                 }}
               />
             )}
@@ -301,7 +298,7 @@ function MissionSheet({
                 onTap={() => {
                   wall.sound('oops');
                   wall.ask('occurrence.undo', { occurrenceId: mission.id });
-                  wall.tell('That is all right. It is back on the board.', 'idle');
+                  wall.tell(tock.backOnTheBoard, 'idle');
                 }}
               >
                 <path
@@ -331,7 +328,7 @@ function MissionSheet({
                 onTap={() => {
                   wall.sound('chirp');
                   wall.ask('occurrence.help', { occurrenceId: mission.id, profileId });
-                  wall.tell('I have asked a grown-up to come and help.', 'wave');
+                  wall.tell(tock.askedForHelp, 'wave');
                 }}
               >
                 <HandGlyph />
@@ -345,7 +342,7 @@ function MissionSheet({
                 onTap={() => {
                   wall.sound('back');
                   wall.ask('occurrence.skip', { occurrenceId: mission.id, profileId });
-                  wall.tell('All right. Not today.', 'idle');
+                  wall.tell(tock.notToday, 'idle');
                   onClose();
                 }}
               >

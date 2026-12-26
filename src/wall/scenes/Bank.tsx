@@ -8,7 +8,6 @@ import {
   type Redemption,
   type Reward,
 } from '../../../shared/model';
-import { rewardInfo } from '../../../shared/pictures';
 import { BadgeArt, LevelRosette } from '../../art/badges';
 import { Piggy, StarTray } from '../../art/house/rooms';
 import { P } from '../../art/palette';
@@ -17,6 +16,7 @@ import { CloseGlyph } from '../chrome/chrome';
 import { useWall } from '../context';
 import { childById, goalOf, reach, rewardsFor, starsOf } from '../derive';
 import type { Box } from '../home/layout';
+import { tock } from '../voice/lines';
 import { Badge, BigButton, Stars } from './bits';
 import { Frame, Sheet } from './Frame';
 import styles from './Bank.module.css';
@@ -58,15 +58,9 @@ export function Bank({ origin }: { origin: Box | null }) {
   const trays = Math.max(1, Math.min(5, Math.ceil(stars / 10)));
 
   useEffect(() => {
-    if (!child) wall.tell('Who is here? Tap your picture.', 'wave');
-    else if (waiting.length > 0) wall.tell('A grown-up is thinking about it.', 'think');
-    else
-      wall.tell(
-        stars === 0
-          ? `No stars yet, ${child.nickname}. Missions make stars.`
-          : `${child.nickname}, these are your stars.`,
-        'point',
-      );
+    if (!child) wall.tell(tock.whoIsHere, 'wave');
+    else if (waiting.length > 0) wall.tell(tock.thinkingAboutIt, 'think');
+    else wall.tell(stars === 0 ? tock.noStars(child) : tock.yourStars(child), 'point');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [child?.id]);
 
@@ -86,10 +80,7 @@ export function Bank({ origin }: { origin: Box | null }) {
                 aria-label={`Level ${level}. ${intoLevel} of ${toNext} stars towards the next.`}
                 onClick={() => {
                   wall.sound('tap');
-                  wall.tell(
-                    `This shows how far you have come, ${child.nickname}. It only ever grows.`,
-                    'point',
-                  );
+                  wall.tell(tock.howFar(child), 'point');
                 }}
               >
                 <LevelRosette level={level} showNumber={child.prefs.showNumbers} />
@@ -106,7 +97,7 @@ export function Bank({ origin }: { origin: Box | null }) {
                   data-testid={`badge-${earned.badge}`}
                   onClick={() => {
                     wall.sound('tap');
-                    wall.tell(badgeInfo(earned.badge).say, 'cheer');
+                    wall.tell(tock.badge(earned.badge), 'cheer');
                   }}
                 >
                   <BadgeArt id={earned.badge} />
@@ -192,7 +183,7 @@ export function Bank({ origin }: { origin: Box | null }) {
                         onClick={() => {
                           wall.sound('tap');
                           setOpenId(reward.id);
-                          wall.tell(reward.say ?? (rewardInfo(reward.picture).say || reward.title), 'point');
+                          wall.tell(tock.reward(reward), 'point');
                         }}
                         aria-label={`${reward.title}: ${reward.price} stars. ${soldOut ? 'None left.' : canHave ? 'You have enough.' : `${reward.price - stars} more to go.`}`}
                         data-testid={`reward-${reward.title}`}
@@ -267,7 +258,7 @@ function AskedCard({ redemption, saving }: { redemption: Redemption; saving: boo
           onClick={() => {
             wall.sound('back');
             wall.ask('redemption.cancel', { redemptionId: redemption.id });
-            wall.tell('All right. Your stars are back.', 'idle');
+            wall.tell(tock.starsAreBack, 'idle');
           }}
           data-testid="change-mind"
         >
@@ -330,7 +321,7 @@ function RewardSheet({
                     rewardVersion: reward.version,
                     price: reward.price,
                   });
-                  wall.tell('I have asked a grown-up for you.', 'cheer');
+                  wall.tell(tock.askedForYou, 'cheer');
                   onClose();
                 }}
               >
@@ -352,7 +343,7 @@ function RewardSheet({
                 onTap={() => {
                   wall.sound('step');
                   wall.ask('goal.set', { profileId, rewardId: reward.id });
-                  wall.tell('Good idea. I will keep it by the piggy bank.', 'cheer');
+                  wall.tell(tock.savingForIt, 'cheer');
                   onClose();
                 }}
               >

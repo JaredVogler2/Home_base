@@ -20,7 +20,8 @@ and tokens (none). For the rows changed by pull request #4, everything was run a
 run` (38 files, **493 passed, 1 skipped**), the server tests on PostgreSQL (284 passed), the Playwright browser
 tests (38 passed, 1 skipped under the dev server; the skipped offline reload passes against a production
 build), and on GitHub the same plus the phone's tests in WebKit. For the rows changed on 22 December 2026 (07 and
-those that cite it), the whole was run again: the results are in `docs/TEST_RESULTS.md`.
+those that cite it) and on 26 December 2026 (Tock's voice: 02.12 and 02.29), the whole was run again: the results are
+in `docs/TEST_RESULTS.md`.
 
 ## How to read the statuses
 
@@ -48,7 +49,7 @@ sentences (one row per separately testable promise), which is why there are more
 | README | 8 | 4 | 1 | 0 | 2 | 1 | 0 | 0 | 0 |
 | 00 Start here | 33 | 26 | 4 | 0 | 0 | 3 | 0 | 0 | 0 |
 | 01 Architecture | 25 | 19 | 3 | 0 | 0 | 1 | 2 | 0 | 0 |
-| 02 Child experience | 36 | 17 | 14 | 2 | 2 | 0 | 1 | 0 | 0 |
+| 02 Child experience | 36 | 18 | 14 | 2 | 1 | 0 | 1 | 0 | 0 |
 | 03 Identity and data | 24 | 22 | 1 | 0 | 0 | 0 | 1 | 0 | 0 |
 | 04 Quest | 30 | 24 | 5 | 0 | 0 | 0 | 0 | 1 | 0 |
 | 05 Bank | 28 | 25 | 3 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -61,7 +62,7 @@ sentences (one row per separately testable promise), which is why there are more
 | 12 AI copilot | 29 | 17 | 2 | 3 | 0 | 1 | 1 | 5 | 0 |
 | 13 Deployment, device | 40 | 25 | 4 | 2 | 5 | 3 | 1 | 0 | 0 |
 | 14 Quality and release | 33 | 19 | 4 | 1 | 1 | 2 | 0 | 6 | 0 |
-| **Total** | **424** | **283** | **69** | **9** | **22** | **13** | **6** | **21** | **1** |
+| **Total** | **424** | **284** | **69** | **9** | **21** | **13** | **6** | **21** | **1** |
 
 ## What is not done
 
@@ -202,7 +203,7 @@ extras ribbon, the Academy import page and History.
 | 02.9 | No mandatory drag or text entry | verified | Same spec's `noTextEntry` after every step |
 | 02.10 | Icons show the action: toothbrush, shoes, basket, piggy bank, schoolhouse, calendar, photo frame | verified | `shared/pictures.ts` (toothbrush, shoes…); rooms `room-bank`, `room-pantry`, `room-academy`, `room-calendar`, `room-memories` in the spec above |
 | 02.11 | Persistent short optional labels for emerging readers | built, not tested here | `settings.labels` (default on); `Label` in `src/wall/chrome/chrome.tsx` |
-| 02.12 | Spoken instructions on tap; replay speaker | hardware-pending | `src/wall/speech.ts`, `say-again` button in `Frame.tsx`; voice on the display is DEVICE-CHECKLIST A7 |
+| 02.12 | Spoken instructions on tap; replay speaker | verified | `e2e/voice.spec.ts`: `greets a child by name at a tap, from what came with the app`; `says what a grown-up has only just typed`; in a browser; how it sounds on the display is DEVICE-CHECKLIST A7 |
 | 02.13 | Caption alternatives | built, not tested here | Tock's words shown in an `aria-live` bubble (`Guide` in `chrome.tsx`) |
 | 02.14 | High contrast | built, not tested here | `settings.contrast` → `data-contrast` (`src/wall/Wall.tsx`, `src/styles/tokens.css`) |
 | 02.15 | Reduced-motion mode | verified | `e2e/motion.spec.ts`: `reduced motion: still, and nothing running after a second` |
@@ -219,7 +220,7 @@ extras ribbon, the Academy import page and History.
 | 02.26 | Neutral recovery from accidental taps; one-tap undo | verified | `quest.test.ts`: `lets a child take back an “I did it” for a little while, and puts the stars back where they were` |
 | 02.27 | Polished art pipeline: layered vector motion, skeletal animation or light 3D | deviation | DECISIONS §10: hand-written SVG and CSS only; no skeletal animation |
 | 02.28 | Design system, motion tokens, sound palette, accessible components, illustration registry, asset licences | built, not tested here | `src/styles/tokens.css`, `src/wall/sound.ts`, `shared/pictures.ts`; inspected `docs/ASSETS.md` (fonts SIL OFL, drawings original) and `docs/ART_DIRECTION.md` |
-| 02.29 | Parent-configurable voice, mute, theme, seasonal decor | built, not tested here | `shared/settings.ts` (`voice`, `sounds`, `contrast`, `decor`); `src/parent/pages/Settings.tsx` |
+| 02.29 | Parent-configurable voice, mute, theme, seasonal decor | built, not tested here | `shared/settings.ts` (`voice`, `sounds`, `contrast`, `decor`); `src/parent/pages/Settings.tsx`. The voice and its mute are tested: `e2e/voice.spec.ts`: `is chosen by ear on a phone, and the wall takes it up`; `voice.test.ts` (client): `is quiet when the voice is off, in quiet hours, and while nobody can see the wall`. Contrast and decor are not |
 | 02.30 | Parent-configurable quiet hours and calm mode | verified | `e2e/motion.spec.ts`: `calm mode, switched on by a parent, makes the wall still within a few seconds`; `in quiet hours the wall is dimmed and still` |
 | 02.31 | Do not send child voice to the cloud | verified | No microphone use anywhere in `src/` (searched); `Permissions-Policy: microphone=()` checked by `deploy-config.test.ts`: `sends every page with the same security headers the standalone server sends` |
 | 02.32 | Screenshots at 4K, scaled landscape, portrait, iPhone | verified | Inspected `docs/review/screens/` (64 images): `wall-home-4k.jpg` and `wall-quest-4k.jpg` (3840×2160), `wall-home-small.jpg` (1280×720), `wall-home-tall.jpg` (upright tablet), `wall-home-phone.jpg`, `parent-today.jpg` |

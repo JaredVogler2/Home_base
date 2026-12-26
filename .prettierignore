@@ -12,3 +12,5 @@ design/explorations
 docs/review
 prompt-series
 *.md
+server/voice/model
+src/assets/voice

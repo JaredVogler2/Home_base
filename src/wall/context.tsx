@@ -5,6 +5,7 @@ import type { ActionPictureId } from '../../shared/pictures';
 import type { TockPose } from '../art/guide/Tock';
 import type { Layout } from './home/layout';
 import type { Sound } from './sound';
+import type { Line } from './voice/lines';
 
 /**
  * What every screen on the wall can reach: the household as it should be drawn, who is playing, and the few
@@ -32,10 +33,10 @@ export interface Wall {
   ask<T extends OpType>(type: T, input: OpInput<T>): string;
   /** True while something this screen asked for, about this thing, has not been answered. */
   isSaving(id: string): boolean;
-  /** Tock says it (aloud if the voice is on, and always in words). */
-  tell(words: string, pose?: TockPose): void;
-  /** What Tock last said, for "say it again". */
-  said: { words: string; pose: TockPose };
+  /** Tock says it (aloud if the voice is on, and always in words). An empty line clears what he last said. */
+  tell(line: Line, pose?: TockPose): void;
+  /** What Tock last said, for "say it again"; null when he has said nothing since the house was last quiet. */
+  said: { line: Line | null; words: string; pose: TockPose };
   sound(name: Sound): void;
   /** A small gladness on the screen, gone in under two seconds. */
   celebrate(): void;

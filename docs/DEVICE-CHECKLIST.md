@@ -24,7 +24,7 @@ important parts are repeated here where they shape a step.
 | A4 | On the display, open `/studio/device` | A page of facts about this screen. Copy them into the table below | |
 | A5 | Back at the house: are all six rooms, the boat and the faces on screen without scrolling? | Yes, in landscape | |
 | A6 | Tap a child's face, the missions room, a mission, the big tick | It answers every tap at once; the mission shows as sent or done | |
-| A7 | Tap the loudspeaker | Tock speaks. On `/studio/device`, "Try" each voice and note the nicest; a parent can then choose it in *Family → The wall → The wall's voice* | |
+| A7 | Tap the loudspeaker. Then press both buttons under "Tock's voice here" on `/studio/device` | Tock speaks, and it does not sound like a machine. After each button, the line "Tock's voice" says where the sentence came from and how long it took. His voice is chosen on a parent's phone: *Family → The wall → Whose voice he has* | |
 | A8 | Turn the display to portrait, if you mount it that way | The tall layout: three floors of two rooms | |
 
 **From `/studio/device`** (they decide later steps):
@@ -38,7 +38,7 @@ important parts are repeated here where they shape a step.
 | Browser (the line beginning "Mozilla…": it names the Android and Chrome versions) | |
 | Can keep the app for offline use / Kept for offline use | |
 | Drawing speed, at rest | |
-| Voices it has | |
+| Tock's voice: what the line says after each of the two buttons | |
 
 ## B. Reach, touch and sound
 
@@ -48,7 +48,7 @@ important parts are repeated here where they shape a step.
 | B2 | Swipe up from the bottom edge | Android's navigation bar appears (the manufacturer documents this). Check it does not cover the faces: they sit above the last strip of the screen on purpose | |
 | B3 | Ten quick taps on one mission's tick | One mission done, stars given once | |
 | B4 | Two fingers at once, a palm resting on the glass | Nothing odd happens | |
-| B5 | Sound: is the volume right for the room? Does anything play in quiet hours (after 7:30 pm by default)? | Silent and dimmed in quiet hours | |
+| B5 | Sound: can Tock be understood from across the room, and is the volume right? Does anything play in quiet hours (after 7:30 pm by default)? | Silent and dimmed in quiet hours | |
 | B6 | Glare: look at the house from where the children stand, in daylight and with the lights on | Rooms are tellable apart; try *Family → The wall → Stronger contrast* if not | |
 
 ## C. Staying on, sleeping and waking

@@ -176,6 +176,16 @@ each with `reason`. Full description: [`integrations/AI.md`](integrations/AI.md)
 | `POST /api/ai/proposals/:id/apply` | guardian | `{ changes?: number[] }` → applies the chosen changes through `applyOps` with op ids derived from the draft (so applying twice is idempotent); only `routine.create`, `task.create`, `shopping.edit` are ever applied |
 | `POST /api/ai/proposals/:id/dismiss` | guardian | → `{ ok, status: 'dismissed' }` |
 
+### Tock's voice — `server/http/routes/voice.ts`
+
+| Method, path | Who (level) | Request → response |
+| --- | --- | --- |
+| `POST /api/voice` | any session; in the demo, anybody | `{ sentence, speaker }` → the sentence as a WAV file (24,000 samples a second, 16 bits, one channel). `sentence` is put as it should be said (`spoken` in `shared/voice.ts`: no emoji or quotation marks, at most 200 letters); `speaker` is one of `SPEAKER_IDS` there. The words are not stored or logged. Limits, counted in memory by each copy of the server: 300 sentences per household in 10 min; in the demo 60 per address and 150 altogether; and at most 8 waiting to be made. `503` where the server makes no voices (`HOMEBASE_VOICE=off`) |
+
+A screen asks only for what did not come with the app, once each, and keeps what it is given (`src/sync/sayings.ts`).
+On Vercel this address is answered by a function of its own, `api/voice.ts`, so that the voice's 70 MB of files are
+not carried by the rest of the API.
+
 ### Shopping suggestions — `server/http/routes/shopping.ts`
 
 | Method, path | Who (level) | Request → response |
@@ -344,7 +354,7 @@ in it. Unexpected errors are logged on the server and answered `500 internal` wi
 | `conflict` | 409 | e-mail taken, photo limit, key limit, no list for a Shortcut | — |
 | `payload_too_large` | 413 | body over the route's limit | — |
 | `too_many` | 429 | rate limit | `retryAfter` (also the `Retry-After` header) |
-| `unavailable` | 503 | database unreachable; AI provider fault or time-out | `reason` on AI routes |
+| `unavailable` | 503 | database unreachable; AI provider fault or time-out; a server that makes no voices | `reason` on AI routes |
 | `internal` | 500 | anything unexpected | — |
 
 Ops never produce these: an op's problem is its `rejected` outcome inside a `200` reply. The `POST /api/sync/ops`

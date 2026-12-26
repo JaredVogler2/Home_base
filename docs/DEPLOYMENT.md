@@ -88,6 +88,7 @@ Keep the string somewhere private. It is a password.
 | `HOMEBASE_OPEN_SIGNUP` | No | Leave unset: the first family to sign up owns the deployment | — |
 | `HOMEBASE_WEATHER` | No | `off` to forbid weather requests entirely | — |
 | `HOMEBASE_MEDIA_LIMIT_MB` | No | Megabytes of photos to allow (default 200) | — |
+| `HOMEBASE_VOICE` | No | `off` where the server is too small to make Tock's voice (it needs about 400 MB). What came with the app is still said | — |
 | `HOMEBASE_ACADEMY_HOSTS` | No | Extra hosts the Academy may be opened at | — |
 | `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` | No | Only for the optional planning helper ([`integrations/AI.md`](integrations/AI.md)) | Production only |
 
@@ -224,7 +225,8 @@ DATABASE_URL=… HOMEBASE_SECRET_KEY=… PORT=4173 npm start
 Put it behind something that speaks **https** (a reverse proxy, or a tunnel) and passes
 `X-Forwarded-Proto: https`: sign-in cookies are only marked `Secure`, and the offline shell only installs,
 over https. With no `DATABASE_URL` it keeps its own database in `.data/` — a real PostgreSQL in a file, fine
-for one family on one machine if you back the folder up. This path has been run and verified locally
+for one family on one machine if you back the folder up. The machine should have about 400 MB to spare for Tock's voice;
+with less, set `HOMEBASE_VOICE=off`. This path has been run and verified locally
 (`npm run verify:deployment -- http://127.0.0.1:4173`).
 
 ## 12. What runs on every pull request

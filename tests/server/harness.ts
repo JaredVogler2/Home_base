@@ -42,6 +42,8 @@ export interface TestServer {
 export async function startServer(
   overrides: Partial<Config> = {},
   startAt = '2026-03-03T15:00:00Z',
+  /** What makes a sentence out loud. By default this server cannot. */
+  voice: Deps['voice'] = null,
 ): Promise<TestServer> {
   let current = new Date(startAt).getTime();
   const clock: TestClock = {
@@ -91,6 +93,7 @@ export async function startServer(
       outbound.push({ url, init });
       return responder(url, init);
     },
+    voice,
   };
   return {
     app: createApp(deps),

@@ -7,7 +7,8 @@ import type { OpEnvelope } from '../../shared/ops';
  *   - the last snapshot, so that a wall that restarts with no signal still shows the family's day;
  *   - the outbox: requests made but not yet answered, so that a tap made offline is not lost — not by a reload,
  *     not by an update of the app, not by the power going off.
- * Nothing else is kept. All of it is wiped the moment the screen is unpaired or signed out.
+ * Beside it are the sentences made for Tock to say (./sayings). Nothing else is kept. All of it is wiped the moment
+ * the screen is unpaired or signed out.
  */
 
 const DB_NAME = 'homebase';

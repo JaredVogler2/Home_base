@@ -100,12 +100,18 @@ Next.js. For "personal or non-commercial use". **Over a limit there is no paid o
 | 100 GB transfer | snapshot pulls after changes plus `POST` replies: roughly (46 + 46) × 30 KB ≈ 2.8 MB a day ≈ 85 MB a month, plus photos | ≈ (100 + 100 + phones) × 30 KB ≈ 7 MB a day ≈ 210 MB a month, plus photos (each photo copy ≤ 4 MB, fetched once per screen and then cached for a year) | fits by a wide margin |
 | 1M edge requests | whether API calls count as edge requests is not recorded in PROVIDER-FACTS — check Vercel's usage page; static files are few (the earlier local build in `dist/` was about 1.3 MB in 43 asset files, and the service worker keeps them on the device) | same | probably fits; check |
 | 4.5 MB request body | largest bodies: a photo copy ≤ 4,000,000 bytes (`server/http/routes/media.ts`), an Academy import ≤ 2 MiB + 16 KiB | | fits |
-| 12 functions | the whole API is one function (`api/index.ts`) | | fits |
+| 12 functions | two: `api/index.ts`, and `api/voice.ts`, which makes Tock's voice | | fits |
 | 300 s limit | `vercel.json` sets `maxDuration: 30` | | fits |
 
 **What uses CPU besides polling:** each sign-in, sign-up, password change, recovery, PIN check and PIN set runs
 scrypt with N = 2^15 (`server/auth/crypto.ts`; its comment estimates about a tenth of a second per guess — not
 measured here). These are rare for a family. Building a full snapshot is several queries; a `204` is one small read.
+
+**Tock's voice** uses the most at once: about 1½ seconds for a sentence (0.6–2.0 s measured on the development
+machine; not measured on Vercel). It is asked for only what did not come with the app — names and words somebody typed —
+and each screen asks for each sentence once. A family with three children and forty titles of its own has about a
+hundred of them: 2½ minutes, once, for each wall and each time his voice is changed. That is about 1 % of the month's
+four hours. After that it is a sentence or two for each new mission or shopping item.
 
 **Cron.** Hobby cron runs once a day (PROVIDER-FACTS §2). The code does not need it: each household's daily
 chores (`keepHouse`: today's missions, allowance, tidying, history thinning) run the first time any of its screens

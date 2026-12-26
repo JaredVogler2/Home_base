@@ -38,14 +38,14 @@ Each step says what it is waiting for. Nothing below needs a paid service.
 
 [`DEVICE-CHECKLIST.md`](DEVICE-CHECKLIST.md) is written for exactly this. Until it is done, everything about
 the Apolosign itself is unknown: whether its browser keeps the house on screen, whether the screen saver and
-Calendar Mode come and go as hoped, what voices it has, how smooth 4K is on its chip, whether a small child
+Calendar Mode come and go as hoped, how Tock sounds on it, how smooth 4K is on its chip, whether a small child
 can reach the bottom row. The answers decide, among other things:
 
 - how the wall is kept on screen with Fully Kiosk, which the owner has chosen: free or with its licence (section D);
 - whether the button that opens the display's calendar does so, and the easiest way back (section E);
 - whether the Academy's picture of a house brings a child home on the display as it does in a browser (section G3);
 - whether the wall's self-chosen "light" motion is enough or the house should start still on this hardware;
-- which voice Tock should use, or whether to keep him silent with words in the bubble.
+- which of his five voices Tock should have, heard through the display's own loudspeakers.
 
 ### 2. Give the hosted site a database — *waiting for: the owner, who will set it up*
 
@@ -79,6 +79,7 @@ In the order of how much it would matter to the family:
 | A read-only family calendar glance in HOMEBASE (iCloud, Google or Outlook) with parent-approved coarse labels | The brief calls it "optional later" and prefers the display's own Calendar Mode. Needs an account to build against; the tables for it exist and are unused | Large |
 | The helper's other four jobs: schedule-aware mission planner, learning bridge, family briefing, story scripts | The first four were the brief's minimum; the calendar and Academy categories send nothing until these exist | Medium each |
 | Routines that branch, and a gentle reminder when a routine's time comes | The brief lists both as options; today the day clock shows what is next and nothing nudges | Medium |
+| A "say it like" for a child's name, and a voice for a second language | Tock says a name as his voice guesses it should be said. The common ones have been tried, and spelt for him where he read them wrongly; an unusual one may still come out wrong. The voice he has speaks English only | Small for the name; unknown for a language |
 | Text that follows the phone's own text-size setting | Sizes are fixed in pixels on the grown-ups' side | Small |
 | The rest of the screen's instant guesses checked against the server | Missions, rewards, the list, favourites, settings and the plan are (`tests/server/optimistic.test.ts`); routines, photos and a few others are not yet | Small |
 | The wall's browser tests in WebKit, and everything in Firefox | CI runs the phone's side in WebKit; the wall runs in Chromium, which is what the display has | Small |

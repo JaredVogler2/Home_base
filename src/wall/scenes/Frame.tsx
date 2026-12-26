@@ -3,6 +3,7 @@ import { Face, Guide, HomeGlyph, RoundButton, SpeakerGlyph } from '../chrome/chr
 import { useWall } from '../context';
 import { childById, childrenOf } from '../derive';
 import type { Box } from '../home/layout';
+import { tock } from '../voice/lines';
 import styles from './Frame.module.css';
 
 /**
@@ -95,7 +96,7 @@ export function Frame({
       <div className={styles.sayButton}>
         <RoundButton
           label="Say it again"
-          onTap={() => wall.tell(wall.said.words || `I am ${guideName}.`, wall.said.pose)}
+          onTap={() => wall.tell(wall.said.line ?? tock.iAm(guideName), wall.said.pose)}
           testId="say-again"
         >
           <SpeakerGlyph />
@@ -114,7 +115,7 @@ export function Frame({
         side={layout.shape === 'tall' ? 'up' : 'left'}
         onTap={() => {
           wall.sound('chirp');
-          wall.tell(wall.said.words || `I am ${guideName}.`, 'wave');
+          wall.tell(wall.said.line ?? tock.iAm(guideName), 'wave');
         }}
       />
     </section>

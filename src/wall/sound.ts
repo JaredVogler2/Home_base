@@ -16,18 +16,25 @@ export function configureSound(on: boolean, calm: boolean): void {
   soft = calm;
 }
 
-/** Browsers only let sound start from a touch. Call this from the first one. */
-export function unlockSound(): void {
-  if (context || typeof window === 'undefined') return;
+/** The device's sound, made the first time it is wanted. Most browsers hold it silent until the screen is touched. */
+export function deviceSound(): AudioContext | null {
+  if (context || typeof window === 'undefined') return context;
   const Ctor =
     window.AudioContext ??
     (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-  if (!Ctor) return;
+  if (!Ctor) return null;
   try {
     context = new Ctor();
   } catch {
     context = null;
   }
+  return context;
+}
+
+/** Browsers only let sound start from a touch. Call this from every one: only the first has anything to do. */
+export function unlockSound(): void {
+  const audio = deviceSound();
+  if (audio?.state === 'suspended') void audio.resume().catch(() => undefined);
 }
 
 interface Note {

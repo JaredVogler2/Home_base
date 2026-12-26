@@ -5,6 +5,7 @@ import { P } from '../../art/palette';
 import { useWall } from '../context';
 import { setOff } from '../trip';
 import type { Box } from '../home/layout';
+import { tock } from '../voice/lines';
 import { BigButton } from './bits';
 import { Frame } from './Frame';
 import styles from './Academy.module.css';
@@ -31,10 +32,7 @@ export function Academy({ origin }: { origin: Box | null }) {
   const [leaving, setLeaving] = useState(false);
 
   useEffect(() => {
-    wall.tell(
-      url ? 'The boat goes to the Academy. Tap the boat!' : 'The boat is resting today.',
-      url ? 'point' : 'sleep',
-    );
+    wall.tell(url ? tock.boatReady : tock.boatResting, url ? 'point' : 'sleep');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -44,7 +42,7 @@ export function Academy({ origin }: { origin: Box | null }) {
     // The browser's own way back can bring this very page back as it was left. The boat is at the jetty again.
     window.addEventListener('pageshow', () => setLeaving(false), { once: true });
     wall.sound('open');
-    wall.tell('Off we go! See you when you come back.', 'wave');
+    wall.tell(tock.offWeGo, 'wave');
     const address = setOff(url);
     // A moment for the boat to set off, then the whole screen goes to the Academy.
     window.setTimeout(() => window.location.assign(address), wall.still ? 300 : 1100);

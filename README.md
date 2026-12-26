@@ -48,7 +48,7 @@ met the real display, an iPhone, a hosted database or a real child — and the d
 | | |
 | --- | --- |
 | Works here, with automated proof | The wall and its eight rooms; missions, stars and rewards, routines, the shopping list with its favourites; the grown-ups' side; looking back (including where a routine tends to wait), export, correction and deletion; how each connection is doing; pairing a wall; offline use; the real-sky daylight and weather; photos; the Siri key; sailing to the Training Academy and home again, with what was played there; a wall that looks after itself; the optional planning helper (against faked providers) |
-| Waiting for the display | Kiosk behaviour, voices, reach, glare, real smoothness, the display's own Calendar Mode and screen saver — [`docs/DEVICE-CHECKLIST.md`](docs/DEVICE-CHECKLIST.md) |
+| Waiting for the display | Kiosk behaviour, how Tock sounds on it, reach, glare, real smoothness, the display's own Calendar Mode and screen saver — [`docs/DEVICE-CHECKLIST.md`](docs/DEVICE-CHECKLIST.md) |
 | Waiting for an account | A database for the hosted site, so that it can hold a real family (nothing paid) — [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) |
 | Optional, not built | A calendar glance inside HOMEBASE, four more planning-helper jobs, routines that branch, some enhancements — [`docs/ROADMAP.md`](docs/ROADMAP.md) |
 

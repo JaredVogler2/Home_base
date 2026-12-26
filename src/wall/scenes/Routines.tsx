@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { newId } from '../../../shared/ids';
 import type { Routine, RoutineRun, RoutineStep } from '../../../shared/model';
-import { actionInfo } from '../../../shared/pictures';
 import { P } from '../../art/palette';
 import { ActionPicture } from '../../art/pictures';
 import { CloseGlyph, HandGlyph, HoldButton, TickGlyph } from '../chrome/chrome';
 import { useWall } from '../context';
 import { childById, nextStep, routineNow, routinesFor, runOf, stepsToday } from '../derive';
 import type { Box } from '../home/layout';
+import { tock } from '../voice/lines';
 import { Badge, BigButton } from './bits';
 import { Frame } from './Frame';
 import styles from './Routines.module.css';
@@ -20,8 +20,6 @@ import { Who } from './Who';
  * how far along the whole thing is. There is no clock on it. A child taps the tick when the step is done, in
  * their own time, and most of that time is spent away from the screen doing the thing — which is the point.
  */
-
-const sayOf = (step: RoutineStep): string => step.say ?? (actionInfo(step.picture).say || step.title);
 
 export function Routines({ origin }: { origin: Box | null }) {
   const wall = useWall();
@@ -43,9 +41,8 @@ export function Routines({ origin }: { origin: Box | null }) {
   const shown = running ?? justFinished;
 
   useEffect(() => {
-    if (!child) wall.tell('Who is here? Tap your picture.', 'wave');
-    else if (!shown)
-      wall.tell(routines.length === 0 ? 'Nothing to do just now.' : 'What shall we do?', 'point');
+    if (!child) wall.tell(tock.whoIsHere, 'wave');
+    else if (!shown) wall.tell(routines.length === 0 ? tock.nothingToDo : tock.whatShallWeDo, 'point');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [child?.id, shown?.id]);
 
@@ -86,7 +83,7 @@ export function Routines({ origin }: { origin: Box | null }) {
                       if (run && run.status === 'suspended') wall.ask('run.resume', { runId: run.id });
                       else if (!run)
                         wall.ask('run.start', { runId: newId(), routineId: routine.id, profileId: child.id });
-                      else if (finished) wall.tell(`${routine.title} is all done today.`, 'cheer');
+                      else if (finished) wall.tell(tock.routineDone(routine.title), 'cheer');
                     }}
                     aria-label={`${routine.title}. ${finished ? 'Finished today.' : run ? `${done} of ${steps.length} steps done.` : `${steps.length} steps.`}`}
                     data-testid={`routine-${routine.title}`}
@@ -162,7 +159,7 @@ function Runner({
   useEffect(() => {
     if (step && spoken.current !== step.id) {
       spoken.current = step.id;
-      wall.tell(sayOf(step), 'point');
+      wall.tell(tock.step(step), 'point');
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step?.id]);
@@ -191,7 +188,7 @@ function Runner({
                 // The last tick was a slip: it is taken back like any other, and the routine carries on.
                 wall.sound('oops');
                 wall.ask('run.step', { runId: run.id, stepId: lastDone.id, state: 'undo' });
-                wall.tell('That is all right. One more to do.', 'idle');
+                wall.tell(tock.oneMore, 'idle');
               }}
             >
               <path
@@ -268,7 +265,7 @@ function Runner({
             wall.ask('run.step', { runId: run.id, stepId: step.id, state: 'done' });
             if (!after) {
               wall.celebrate();
-              wall.tell('All done! Well done.', 'cheer');
+              wall.tell(tock.allFinished, 'cheer');
             }
           }}
         >
@@ -282,7 +279,7 @@ function Runner({
           onTap={() => {
             wall.sound('chirp');
             wall.ask('run.step', { runId: run.id, stepId: step.id, state: 'help' });
-            wall.tell('I have asked a grown-up to come and help.', 'wave');
+            wall.tell(tock.askedForHelp, 'wave');
           }}
         >
           <HandGlyph />

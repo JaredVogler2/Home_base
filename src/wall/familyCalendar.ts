@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useWall } from './context';
+import { tock } from './voice/lines';
 
 /**
  * Opening the display's own calendar.
@@ -33,7 +34,7 @@ export function useFamilyCalendar(): (() => void) | null {
     wall.sound('open');
     stopWatching.current = watchForLeaving((left) => {
       stopWatching.current = null;
-      if (!left) wall.tell('The calendar did not open. A grown-up can open it by hand.', 'sleep');
+      if (!left) wall.tell(tock.calendarShut, 'sleep');
     });
     window.location.assign(calendarLink(app));
   };

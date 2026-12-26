@@ -1,7 +1,7 @@
 # Test results
 
 What was run, what it showed, and what no test here can show. Everything on this page was run on
-2026-12-22 in a Linux container (Node 22, headless Chromium, PostgreSQL 16), but for what says otherwise, against
+2026-12-26 in a Linux container (Node 22, headless Chromium, PostgreSQL 16), but for what says otherwise, against
 the made-up Maple Street family. CI runs it all again on GitHub's machines (PostgreSQL 17, Chromium and WebKit).
 **Nothing on this page was run on the real display, on an iPhone, on Vercel, or against a hosted database**:
 those are listed at the end.
@@ -11,15 +11,15 @@ those are listed at the end.
 | What | Command | Result |
 | --- | --- | --- |
 | Formatting, lint, types | `npm run format:check`, `npm run lint`, `npm run typecheck` | Clean |
-| Unit and integration tests, built-in database | `npm test` | **531 passed**, 4 skipped (44 files). Three of the four hold our copy of the Academy's checksum to the Academy's own source, and run where that is checked out too: they pass |
-| Server tests on real PostgreSQL 16 | `npm run test:pg` | **291 passed** (24 files), including backup and restore. An earlier state of the suite was also run on a brand-new server, which is how the first problem below was reproduced |
-| Production build | `npm run build` | Built: 1.4 MB on disk, 44 files in the offline shell |
-| Browser tests, four screen sizes, Chromium | `npm run test:e2e` | **47 passed**, 1 skipped (needs a built app) |
-| The skipped one, against the built app | `E2E_SERVER=production npx playwright test e2e/offline.spec.ts` | **2 passed**, and `e2e/unattended.spec.ts` against the built app too (5) |
-| The phone's browser tests again in WebKit (Safari's engine) | CI only: `E2E_WEBKIT=1 npx playwright test --project=phone-webkit` | **All passed** on GitHub, from the first run (11 of 11 then; 14 now, the newest not run there yet) |
+| Unit and integration tests, built-in database | `npm test` | **598 passed**, 4 skipped (53 files). Three of the four hold our copy of the Academy's checksum to the Academy's own source, and run where that is checked out too: they pass |
+| Server tests on real PostgreSQL 16 | `npm run test:pg` | **319 passed** (27 files), including backup and restore. An earlier state of the suite was also run on a brand-new server, which is how the first problem below was reproduced |
+| Production build | `npm run build` | Built: 13 MB on disk, 12 MB of it the recordings of five voices, of which a screen fetches one; 51 files in the offline shell |
+| Browser tests, four screen sizes, Chromium | `npm run test:e2e` | **50 passed**, 1 skipped (needs a built app). One of them failed first, and found a fault: the last under "What the tests found" |
+| The skipped one, against the built app | `E2E_SERVER=production npx playwright test e2e/offline.spec.ts` | **2 passed**, and `e2e/unattended.spec.ts` (5) and `e2e/voice.spec.ts` (3) against the built app too |
+| The phone's browser tests again in WebKit (Safari's engine) | CI only: `E2E_WEBKIT=1 npx playwright test --project=phone-webkit` | **All passed** on GitHub, from the first run (11 of 11 then, 14 since; the fifteenth, choosing a voice, not run there yet) |
 | A deployment, checked from outside | `npm run verify:deployment -- http://127.0.0.1:4173` | 23 checks, "All as it should be" |
 | The wall, measured | `npm run measure` | Table below |
-| Known problems in what ships | `npm audit --omit=dev --audit-level=high` | None found |
+| Known problems in what ships | `npm audit --omit=dev --audit-level=high` | None of high severity. One of low severity, in Hono's adapters for AWS Lambda, which HOMEBASE does not use |
 | Continuous integration on GitHub | `.github/workflows/ci.yml` | **All five jobs pass**: lint, types, tests and build; server tests on PostgreSQL 17; browser tests; the phone's tests in WebKit; the dependency check |
 
 The fourth skipped unit test is the backup-and-restore test, which needs a real PostgreSQL and runs under
@@ -51,10 +51,13 @@ holds, and a network that reaches nothing — and talks to it over HTTP as phone
 | `tests/server/badges.test.ts` | 4 | Keepsakes: given once, kept for good |
 | `tests/server/store.test.ts` | 8 | The screen's own store against the real server: offline queue through a reload, a lost answer, a refusal, a revoked screen, the demo |
 | `tests/server/optimistic.test.ts` | 8 | What a screen shows the instant something is tapped agrees with what the server then says — and about stars is behind, never ahead |
+| `tests/server/voice.test.ts`, `sound.test.ts` | 18 | Asking the server to say something: who may, how often, nothing said written in the log; the voice's files unchanged; a name in every speaker's voice, about as loud as each other; words it would read wrongly spelt for it |
+| `tests/server/recordings.test.ts` | 10 | Every sentence any house can hear with nothing typed into it, and the made-up family's whole week, is recorded in all five voices |
 | `tests/server/demo.test.ts`, `cron.test.ts`, `log.test.ts` | 12 | The made-up family; the daily nudge; nothing a family typed in the server's log |
 | `tests/server/backup.test.ts` | 1 | `pg_dump` and restore into an empty database: the same household (PostgreSQL only) |
-| `tests/shared/*.test.ts` | 63 | Colour and sky, deployment and CI configuration, Academy export format, safety words, badges, the plan's fairness sums, code boundaries, migrating beside another database, ids made where a browser withholds its own, the name of an app on the display |
+| `tests/shared/*.test.ts` | 68 | Colour and sky, deployment and CI configuration, Academy export format, safety words, badges, the plan's fairness sums, code boundaries, migrating beside another database, ids made where a browser withholds its own, the name of an app on the display |
 | `tests/client/pictures.test.tsx` | 129 | Every drawing a parent can choose exists and draws cleanly: no broken number, no words inside a picture, none too heavy |
+| `tests/client/voice.test.ts`, `lines.test.ts`, `sayings.test.ts`, `stretch.test.ts` | 31 | Tock's voice on the screen: the nearest place first, never late, never over himself, quiet when he should be; every line in one place; the family's own sentences kept, let go of and wiped; slower and quicker without going deep or squeaky |
 | `tests/client/*` (the rest) | 52 | ZIP lookup; photo shrinking; the wall's helpers (what to wear, glad tidings, whether the display keeps up); the gentle timer; the trip to the Academy and back; the button to the display's calendar; a wall that notices nobody is there, gives up a request that is never answered, and starts again after a fault |
 
 Browser tests (`e2e/`, Playwright, each starting its own server with an in-memory database):
@@ -76,6 +79,7 @@ Browser tests (`e2e/`, Playwright, each starting its own server with an in-memor
 | `layouts.spec.ts` | The house fits, with nothing overlapping, at 1920×1080, 1280×720, an upright tablet and a phone; no grown-ups' page scrolls sideways |
 | `a11y.spec.ts` | axe scans of the wall and the grown-ups' side with no rule switched off; keyboard reaches every room; Escape goes home |
 | `auth.spec.ts` | Sign up, recovery codes shown once, sign out and in, a wrong password, an invitation |
+| `voice.spec.ts` | A child is greeted by name at a tap, from what came with the app; what a grown-up has only just typed is said; a voice is chosen by ear on a phone and the wall takes it up. What is looked at is every sound the page plays, how long it is and how loud |
 | `tour.spec.ts` | The first-visit showing-round appears once, never catches a tap, and does not run in quiet hours |
 | `print.spec.ts` | A routine as a sheet to print: its steps and rings; on paper only the sheet; Escape puts it away |
 
@@ -106,16 +110,19 @@ display's: its chip and its graphics will differ in both directions.
 
 | | 1920×1080 | 3840×2160 |
 | --- | --- | --- |
-| Downloaded to draw the wall | 658 KB in 14 requests | 658 KB in 14 requests |
-| House drawn after | 843 ms | 1,011 ms |
-| Elements in the page (home) | 674 | 677 |
+| Downloaded to draw the wall | 682 KB in 18 requests | 683 KB in 18 requests |
+| House drawn after | 743 ms | 769 ms |
+| Elements in the page (home) | 676 | 679 |
 | Script memory in use | 9.5 MB | 9.5 MB |
-| Frames, house idling, first 5 s | 59.8 a second | 24.5 a second |
+| Frames, house idling, first 5 s | 60 a second | 27.8 a second |
 | Motion the wall then chose for itself | full | light |
-| Frames, house idling, after that | 60 a second | 60 a second |
-| Frames, a room opening | 53.2 a second | 50.4 a second |
-| Frames, a mission finished | 40.3 a second | 43.9 a second |
-| Frames, a device that asks for less motion | 60 a second | 59.3 a second |
+| Frames, house idling, after that | 54.7 a second | 60 a second |
+| Frames, a room opening | 57.2 a second | 50.8 a second |
+| Frames, a mission finished | 56 a second | 44.8 a second |
+| Frames, a device that asks for less motion | 60 a second | 60 a second |
+
+Not in the first row: the recordings of the voice in use (2.4 MB for Hadley), which come behind everything the
+house is drawn with and are kept from then on.
 
 What it shows: drawn in software at 4K the ambient movement costs more than half the frames; the wall notices
 within about eight seconds, stops it by itself, and is smooth again ([`DECISIONS.md`](DECISIONS.md) §21).
@@ -187,11 +194,18 @@ And two faults that were in the testing itself, not in HOMEBASE, which CI also f
   single test. The job now runs inside Playwright's own image, which has WebKit and its libraries in it already,
   and a test holds the image's version to the version of Playwright that is installed.
 
+And one that the voice brought with it, found by a test written long before it:
+
+- **One list the wall could not read took the whole house down.** Tock gets the family's sentences ready ahead of
+  time, and read the rewards for that outside the room they belong to: where only the piggy bank should have been
+  closed, the wall drew nothing. Getting ready is a convenience, and now fails like one.
+
 ## What is not tested, and why
 
 | Not tested | Why | Where it is tracked |
 | --- | --- | --- |
-| Anything on the real Apolosign display: its browser, kiosk behaviour, voices, glare, reach, heat, real frame rate | Needs the display | [`DEVICE-CHECKLIST.md`](DEVICE-CHECKLIST.md) |
+| How Tock sounds to a person: kind, clear, the right voice | A speech recogniser heard every recording word for word. It cannot say whether a voice is pleasant, and nobody had listened when this was written | Checklist; [`DECISIONS.md`](DECISIONS.md) §11 |
+| Anything on the real Apolosign display: its browser, kiosk behaviour, its loudspeakers, glare, reach, heat, real frame rate | Needs the display | [`DEVICE-CHECKLIST.md`](DEVICE-CHECKLIST.md) |
 | Anything on an iPhone: Add to Home Screen, Siri Shortcut, share sheet, camera-roll photos | Needs the phone | Checklist; `docs/integrations/SHORTCUTS.md` |
 | A real Vercel deployment and a hosted Supabase or Neon database (the restricted role, the pooler, headers, the daily nudge, `Secure` cookies) | Needs the owner's accounts and say-so | [`DEPLOYMENT.md`](DEPLOYMENT.md); `npm run verify:deployment` is ready |
 | A real request to Anthropic or OpenAI | No key; none was attempted | `docs/integrations/AI.md` |

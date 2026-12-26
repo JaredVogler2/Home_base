@@ -1,4 +1,5 @@
 import * as v from 'valibot';
+import { DEFAULT_SPEAKER, SPEAKER_IDS } from './voice.js';
 
 /**
  * What a household can set. Everything has a default, so a setting added later simply appears with its default
@@ -38,10 +39,9 @@ export function readAndroidApp(typed: string): string | null {
 
 const VoiceSchema = v.object({
   enabled: withDefault(v.boolean(), true),
-  /** The browser's own name for a voice on the wall display; null takes the display's default. */
-  voiceName: withDefault(v.nullable(v.pipe(v.string(), v.maxLength(120))), null),
-  rate: withDefault(v.pipe(v.number(), v.minValue(0.6), v.maxValue(1.3)), 0.92),
-  pitch: withDefault(v.pipe(v.number(), v.minValue(0.6), v.maxValue(1.6)), 1.05),
+  /** Whose voice Tock has: one of the speakers in ./voice.ts. */
+  speaker: withDefault(v.picklist(SPEAKER_IDS), DEFAULT_SPEAKER),
+  pace: withDefault(v.picklist(['slow', 'steady', 'quick']), 'steady'),
 });
 
 const QuietHoursSchema = v.object({

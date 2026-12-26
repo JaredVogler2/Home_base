@@ -10,6 +10,7 @@ import {
 } from '../../shared/ops';
 import { api, ApiError } from './api';
 import { memoryCache, openCache, type Cache } from './cache';
+import { sayings, type Sayings } from './sayings';
 import { applyAll, touchedBy } from './optimistic';
 
 /**
@@ -79,6 +80,8 @@ export interface SyncState {
 
 export interface StoreOptions {
   cache?: Cache;
+  /** The sentences this screen keeps for Tock to say. */
+  sayings?: Pick<Sayings, 'wipe'>;
   /** For tests: a clock and timers that can be held. */
   now?: () => number;
 }
@@ -100,6 +103,7 @@ export class SyncStore {
   private outbox: OpEnvelope[] = [];
   private seq = 0;
   private cache: Cache;
+  private sayings: Pick<Sayings, 'wipe'>;
   private now: () => number;
   private pace: Pace = 'active';
   private timer: ReturnType<typeof setTimeout> | null = null;
@@ -119,6 +123,7 @@ export class SyncStore {
       }
     }
     this.cache = cache;
+    this.sayings = options.sayings ?? sayings;
     this.now = options.now ?? (() => Date.now());
   }
 
@@ -408,15 +413,20 @@ export class SyncStore {
     this.outbox = [];
     for (const waiter of this.waiting.values()) waiter({ id: '', status: 'retry' });
     this.waiting.clear();
-    await this.cache.wipe().catch(() => undefined);
+    await this.forgetEverything();
     this.set({ phase: 'stranger', snapshot: null, view: null, pending: 0, pendingIds: NO_IDS, online: true });
+  }
+
+  /** Whoever this browser was, nothing of them stays on it: not what they were shown, nor what was said to them. */
+  private async forgetEverything(): Promise<void> {
+    await Promise.all([this.cache.wipe().catch(() => undefined), this.sayings.wipe().catch(() => undefined)]);
   }
 
   /** After signing in or pairing: start afresh as whoever this browser now is. */
   async reset(): Promise<void> {
     this.epoch += 1;
     this.outbox = [];
-    await this.cache.wipe().catch(() => undefined);
+    await this.forgetEverything();
     this.set({ phase: 'starting', snapshot: null, view: null, pending: 0, pendingIds: NO_IDS });
     this.failures = 0;
     await this.sync();

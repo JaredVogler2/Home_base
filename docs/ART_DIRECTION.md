@@ -39,8 +39,8 @@ clock shows where in the day it is. Nothing is a tile with an icon and a word.
    buy, 12 kinds of day, 12 animals to be. Words appear under pictures for a child beginning to read and can be
    switched off; they are never the only way to know what something is.
 2. **One guide, one voice.** Tock, a bluebird who lives in the day clock, says what the screen is asking, in
-   the device's own voice, and says it again when the loudspeaker is tapped. He points, waves and cheers; he
-   never scolds and never counts down.
+   the same unhurried voice on every screen, and says it again when the loudspeaker is tapped. He points, waves and
+   cheers; he never scolds and never counts down.
 3. **Quantity is drawn, not written.** Stars are stars, in rows of five on a dark tray; a price is that many
    stars; progress is beads on a string. A number appears only beside its picture.
 4. **State has a shape as well as a colour.** Done is a tick in a green disc; waiting for a grown-up is an
@@ -118,10 +118,14 @@ a reward in itself, and never keeps a child at the screen.
 
 - Sounds are five or six soft synthesised notes made in the browser (`src/wall/sound.ts`): a tap, a step, a
   star, "back". No recordings, no jingles, no sound for failure. Off in quiet hours; softer in calm mode.
-- Tock speaks with the device's own speech voice, at a pace a parent chooses. A parent can name a voice the
-  display has (`/studio/device` lists them, each with a "try" button). Nobody is ever listened to: there is no
-  microphone use anywhere.
+- Tock's voice was made for him and is the same on every screen ([`DECISIONS.md`](DECISIONS.md) §11). A parent chooses
+  between five of them and three paces, and hears each as they choose it. He speaks at about 150 words a minute, takes a
+  breath between sentences, and never talks over himself. Nobody is ever listened to: there is no microphone use
+  anywhere.
 - Every spoken sentence is also on the screen in Tock's speech bubble.
+- Everything he says is in one file, `src/wall/voice/lines.ts`. Write a line as short sentences, with a name or a title
+  that somebody typed in the shortest one that sounds right. A new or changed line has to be recorded before it ships:
+  [`scripts/voice/README.md`](../scripts/voice/README.md).
 
 ## The drawings
 
