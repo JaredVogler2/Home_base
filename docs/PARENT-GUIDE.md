@@ -132,7 +132,7 @@ tablet can be brought in with a file, on the same page. ([More](integrations/ACA
 
 ## Sound, calm and night
 
-*Family → The wall*: whether Tock speaks, in which of five voices and how fast (your phone plays each as you choose it);
+*Family → The wall*: whether Tock speaks, in which of six voices and how fast (your phone plays each as you choose it);
 little sounds; **calm mode** (nothing moves);
 **stronger contrast**; **quiet hours**, when the wall dims, is silent, and rests.
 

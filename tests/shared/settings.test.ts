@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { readAndroidApp } from '../../shared/settings';
+import { readAndroidApp, readSettings } from '../../shared/settings';
 
 /** The name of the calendar app goes into a link the display acts on, so only a name ever gets through. */
 describe('the name of an app on the display', () => {
@@ -33,5 +33,19 @@ describe('the name of an app on the display', () => {
       `com.example.${'a'.repeat(200)}/.Main`,
     ])
       expect(readAndroidApp(typed), typed).toBeNull();
+  });
+});
+
+describe('whose voice Tock has', () => {
+  const speakerOf = (stored: unknown) => readSettings(stored).voice.speaker;
+
+  it('is Harper’s in a house where nobody has chosen', () => {
+    expect(speakerOf({})).toBe('harper');
+    expect(speakerOf({ voice: { enabled: true } })).toBe('harper');
+  });
+
+  it('stays the one a grown-up chose', () => {
+    expect(speakerOf({ voice: { speaker: 'hadley' } })).toBe('hadley');
+    expect(speakerOf({ voice: { speaker: 'godmother' } })).toBe('godmother');
   });
 });

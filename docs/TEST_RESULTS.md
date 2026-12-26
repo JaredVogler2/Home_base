@@ -11,12 +11,12 @@ those are listed at the end.
 | What | Command | Result |
 | --- | --- | --- |
 | Formatting, lint, types | `npm run format:check`, `npm run lint`, `npm run typecheck` | Clean |
-| Unit and integration tests, built-in database | `npm test` | **598 passed**, 4 skipped (53 files). Three of the four hold our copy of the Academy's checksum to the Academy's own source, and run where that is checked out too: they pass |
-| Server tests on real PostgreSQL 16 | `npm run test:pg` | **319 passed** (27 files), including backup and restore. An earlier state of the suite was also run on a brand-new server, which is how the first problem below was reproduced |
-| Production build | `npm run build` | Built: 13 MB on disk, 12 MB of it the recordings of five voices, of which a screen fetches one; 51 files in the offline shell |
-| Browser tests, four screen sizes, Chromium | `npm run test:e2e` | **50 passed**, 1 skipped (needs a built app). One of them failed first, and found a fault: the last under "What the tests found" |
+| Unit and integration tests, built-in database | `npm test` | **607 passed**, 4 skipped (53 files). Three of the four hold our copy of the Academy's checksum to the Academy's own source, and run where that is checked out too: they pass |
+| Server tests on real PostgreSQL 16 | `npm run test:pg` | **322 passed** (27 files), including backup and restore. An earlier state of the suite was also run on a brand-new server, which is how the first problem below was reproduced |
+| Production build | `npm run build` | Built: 16 MB on disk, 14.6 MB of it the recordings of six voices, of which a screen fetches one; 52 files in the offline shell |
+| Browser tests, four screen sizes, Chromium | `npm run test:e2e` | **48 passed**, 3 skipped: one needs a built app, and two skip themselves on a day when no mission that needs a grown-up is on a child's board, as on a Saturday, which 2026-12-26 was. On a weekday, 50 and 1 |
 | The skipped one, against the built app | `E2E_SERVER=production npx playwright test e2e/offline.spec.ts` | **2 passed**, and `e2e/unattended.spec.ts` (5) and `e2e/voice.spec.ts` (3) against the built app too |
-| The phone's browser tests again in WebKit (Safari's engine) | CI only: `E2E_WEBKIT=1 npx playwright test --project=phone-webkit` | **All passed** on GitHub, from the first run (11 of 11 then, 14 since; the fifteenth, choosing a voice, not run there yet) |
+| The phone's browser tests again in WebKit (Safari's engine) | CI only: `E2E_WEBKIT=1 npx playwright test --project=phone-webkit` | **All passed** on GitHub, from the first run (11 of 11 then, 15 of 15 since) |
 | A deployment, checked from outside | `npm run verify:deployment -- http://127.0.0.1:4173` | 23 checks, "All as it should be" |
 | The wall, measured | `npm run measure` | Table below |
 | Known problems in what ships | `npm audit --omit=dev --audit-level=high` | None of high severity. One of low severity, in Hono's adapters for AWS Lambda, which HOMEBASE does not use |
@@ -51,14 +51,14 @@ holds, and a network that reaches nothing — and talks to it over HTTP as phone
 | `tests/server/badges.test.ts` | 4 | Keepsakes: given once, kept for good |
 | `tests/server/store.test.ts` | 8 | The screen's own store against the real server: offline queue through a reload, a lost answer, a refusal, a revoked screen, the demo |
 | `tests/server/optimistic.test.ts` | 8 | What a screen shows the instant something is tapped agrees with what the server then says — and about stars is behind, never ahead |
-| `tests/server/voice.test.ts`, `sound.test.ts` | 18 | Asking the server to say something: who may, how often, nothing said written in the log; the voice's files unchanged; a name in every speaker's voice, about as loud as each other; words it would read wrongly spelt for it |
-| `tests/server/recordings.test.ts` | 10 | Every sentence any house can hear with nothing typed into it, and the made-up family's whole week, is recorded in all five voices |
+| `tests/server/voice.test.ts`, `sound.test.ts` | 19 | Asking the server to say something: who may, how often, nothing said written in the log; the voice's files unchanged; a name in every speaker's voice, about as loud as each other; words it would read wrongly spelt for it, in the way that suits the speaker |
+| `tests/server/recordings.test.ts` | 12 | Every sentence any house can hear with nothing typed into it, and the made-up family's whole week, is recorded in all six voices |
 | `tests/server/demo.test.ts`, `cron.test.ts`, `log.test.ts` | 12 | The made-up family; the daily nudge; nothing a family typed in the server's log |
 | `tests/server/backup.test.ts` | 1 | `pg_dump` and restore into an empty database: the same household (PostgreSQL only) |
-| `tests/shared/*.test.ts` | 68 | Colour and sky, deployment and CI configuration, Academy export format, safety words, badges, the plan's fairness sums, code boundaries, migrating beside another database, ids made where a browser withholds its own, the name of an app on the display |
+| `tests/shared/*.test.ts` | 70 | Colour and sky, deployment and CI configuration, Academy export format, safety words, badges, the plan's fairness sums, code boundaries, migrating beside another database, ids made where a browser withholds its own, the name of an app on the display, whose voice Tock has |
 | `tests/client/pictures.test.tsx` | 129 | Every drawing a parent can choose exists and draws cleanly: no broken number, no words inside a picture, none too heavy |
 | `tests/client/voice.test.ts`, `lines.test.ts`, `sayings.test.ts`, `stretch.test.ts` | 31 | Tock's voice on the screen: the nearest place first, never late, never over himself, quiet when he should be; every line in one place; the family's own sentences kept, let go of and wiped; slower and quicker without going deep or squeaky |
-| `tests/client/*` (the rest) | 52 | ZIP lookup; photo shrinking; the wall's helpers (what to wear, glad tidings, whether the display keeps up); the gentle timer; the trip to the Academy and back; the button to the display's calendar; a wall that notices nobody is there, gives up a request that is never answered, and starts again after a fault |
+| `tests/client/*` (the rest) | 56 | ZIP lookup; photo shrinking; the wall's helpers (what to wear, glad tidings, where a mission is pinned, whether the display keeps up); the gentle timer; the trip to the Academy and back; the button to the display's calendar; a wall that notices nobody is there, gives up a request that is never answered, and starts again after a fault |
 
 Browser tests (`e2e/`, Playwright, each starting its own server with an in-memory database):
 
@@ -121,7 +121,7 @@ display's: its chip and its graphics will differ in both directions.
 | Frames, a mission finished | 56 a second | 44.8 a second |
 | Frames, a device that asks for less motion | 60 a second | 60 a second |
 
-Not in the first row: the recordings of the voice in use (2.4 MB for Hadley), which come behind everything the
+Not in the first row: the recordings of the voice in use (2.4 MB for Harper), which come behind everything the
 house is drawn with and are kept from then on.
 
 What it shows: drawn in software at 4K the ambient movement costs more than half the frames; the wall notices
@@ -200,11 +200,18 @@ And one that the voice brought with it, found by a test written long before it:
   time, and read the rewards for that outside the room they belong to: where only the piggy bank should have been
   closed, the wall drew nothing. Getting ready is a convenience, and now fails like one.
 
+And one that waited for a Saturday, found on GitHub by a test that had passed on every other day:
+
+- **A mission a child had just finished could still drop out of sight.** The first fault on this page was mended for
+  missions already agreed to, and not for one that waits for a grown-up, or for the signal: on a day with more to do
+  than the board shows at once (the made-up family's Saturday, when there is laundry too) it went to the end of the
+  line and off the board. It is in the tray along the bottom now, with the mark that says it is waiting.
+
 ## What is not tested, and why
 
 | Not tested | Why | Where it is tracked |
 | --- | --- | --- |
-| How Tock sounds to a person: kind, clear, the right voice | A speech recogniser heard every recording word for word. It cannot say whether a voice is pleasant, and nobody had listened when this was written | Checklist; [`DECISIONS.md`](DECISIONS.md) §11 |
+| How Tock sounds to a person: kind, clear, the right voice | A speech recogniser heard every recording word for word. It cannot say whether a voice is pleasant | Checklist; [`DECISIONS.md`](DECISIONS.md) §11 |
 | Anything on the real Apolosign display: its browser, kiosk behaviour, its loudspeakers, glare, reach, heat, real frame rate | Needs the display | [`DEVICE-CHECKLIST.md`](DEVICE-CHECKLIST.md) |
 | Anything on an iPhone: Add to Home Screen, Siri Shortcut, share sheet, camera-roll photos | Needs the phone | Checklist; `docs/integrations/SHORTCUTS.md` |
 | A real Vercel deployment and a hosted Supabase or Neon database (the restricted role, the pooler, headers, the daily nudge, `Secure` cookies) | Needs the owner's accounts and say-so | [`DEPLOYMENT.md`](DEPLOYMENT.md); `npm run verify:deployment` is ready |

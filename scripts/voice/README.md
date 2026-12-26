@@ -1,7 +1,7 @@
 # Recording what Tock says
 
 Everything Tock says that is the same in every house is recorded ahead of time and ships with the app, in each of his
-five voices. This folder makes those recordings. (What only one household has — a child's name, a mission somebody
+six voices. This folder makes those recordings. (What only one household has — a child's name, a mission somebody
 typed — is made by the server when it is needed: `server/voice/`.)
 
 ## When a line changes
@@ -19,7 +19,7 @@ sentence takes about ten seconds in each voice. Then listen to it, and commit wh
 To have one sentence said again, differently, because it sounds wrong to a person:
 
 ```bash
-npm run voice -- hadley --again "Bins."
+npm run voice -- harper --again "Bins."
 ```
 
 A word that is wrong however often it is said again needs another spelling for the voice: `server/voice/spelling.ts` has

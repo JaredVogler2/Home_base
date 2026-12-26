@@ -25,7 +25,7 @@ and each needs something only the family has.
 | Part | State | Evidence |
 | --- | --- | --- |
 | The wall: house, eight rooms, guide, 119 drawings, sounds | **Verified** in a browser at 1920×1080, 1280×720, an upright tablet and a phone. **Hardware-pending** for the display itself | `e2e/non-reader.spec.ts`, `e2e/layouts.spec.ts`; [`DEVICE-CHECKLIST.md`](DEVICE-CHECKLIST.md) |
-| Tock's voice, one of five, made by HOMEBASE itself | **Verified**: he is heard in a browser on the wall and on a phone, in recordings and in sentences the server has just made. Whether he is pleasant to listen to is for people to say, and **nobody had listened when this was written**. The display's own loudspeakers are **hardware-pending** | `e2e/voice.spec.ts`, `tests/server/voice.test.ts` (13), `recordings.test.ts`, `tests/client/voice.test.ts` (18); [`DECISIONS.md`](DECISIONS.md) §11 |
+| Tock's voice, one of six, made by HOMEBASE itself; Harper's unless a parent chooses another | **Verified**: he is heard in a browser on the wall and on a phone, in recordings and in sentences the server has just made. Whether he is pleasant to listen to is for people to say. The display's own loudspeakers are **hardware-pending** | `e2e/voice.spec.ts`, `tests/server/voice.test.ts` (14), `recordings.test.ts`, `tests/client/voice.test.ts` (18); [`DECISIONS.md`](DECISIONS.md) §11 |
 | A child who cannot read can use it | **Verified** by tests that walk the whole journey, and a routine from first step to "All done!", by pictures and control names alone. **No real child has tried it** | `e2e/non-reader.spec.ts`, `e2e/child-day.spec.ts`; checklist section I |
 | Missions (QUEST) | **Verified** | `tests/server/quest.test.ts` (19), `e2e/approval.spec.ts` |
 | Stars and rewards (BANK) | **Verified** | `tests/server/bank.test.ts` (15), `e2e/rewards.spec.ts` |
@@ -52,7 +52,7 @@ Every requirement of the brief, one row each: [`TRACEABILITY.md`](TRACEABILITY.m
 
 ## The evidence
 
-- **Tests:** [`TEST_RESULTS.md`](TEST_RESULTS.md) — 598 unit and integration tests; 319 server tests again on
+- **Tests:** [`TEST_RESULTS.md`](TEST_RESULTS.md) — 607 unit and integration tests; 322 server tests again on
   PostgreSQL; 51 browser tests at four sizes in Chromium, and the 15 of the phone's side again in WebKit; the
   deployment check; the wall measured.
 - **Continuous integration:** `.github/workflows/ci.yml` runs all of it on every pull request, in five jobs.

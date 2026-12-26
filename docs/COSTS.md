@@ -107,11 +107,11 @@ Next.js. For "personal or non-commercial use". **Over a limit there is no paid o
 scrypt with N = 2^15 (`server/auth/crypto.ts`; its comment estimates about a tenth of a second per guess — not
 measured here). These are rare for a family. Building a full snapshot is several queries; a `204` is one small read.
 
-**Tock's voice** uses the most at once: about 1½ seconds for a sentence (0.6–2.0 s measured on the development
-machine; not measured on Vercel). It is asked for only what did not come with the app — names and words somebody typed —
+**Tock's voice** uses the most at once: a little over two seconds for a sentence (the live demo, 26 December 2026: 2.2
+and 2.4 s from asking to having it, and 5.5 s for the first after a quiet spell, when the voice has to be loaded). It is asked for only what did not come with the app — names and words somebody typed —
 and each screen asks for each sentence once. A family with three children and forty titles of its own has about a
-hundred of them: 2½ minutes, once, for each wall and each time his voice is changed. That is about 1 % of the month's
-four hours. After that it is a sentence or two for each new mission or shopping item.
+hundred of them: about four minutes, once, for each wall and each time his voice is changed. That is under 2 % of the
+month's four hours. After that it is a sentence or two for each new mission or shopping item.
 
 **Cron.** Hobby cron runs once a day (PROVIDER-FACTS §2). The code does not need it: each household's daily
 chores (`keepHouse`: today's missions, allowance, tidying, history thinning) run the first time any of its screens

@@ -21,7 +21,7 @@ person's written consent on file before it is committed.
 
 | What | Where | Licence | Source |
 | --- | --- | --- | --- |
-| Phonon 31M, English (a text-to-speech model), and five of the voices published for it | `server/voice/model/` | Apache-2.0; the licence, where each file is from and its checksum are beside them | [gradium/phonon-31m-en](https://huggingface.co/gradium/phonon-31m-en) and [gradium/phonon-voices](https://huggingface.co/gradium/phonon-voices), unchanged. Of the voices their makers say: "None is a recording of a real person" |
+| Phonon 31M, English (a text-to-speech model), and six of the voices published for it | `server/voice/model/` | Apache-2.0; the licence, where each file is from and its checksum are beside them | [gradium/phonon-31m-en](https://huggingface.co/gradium/phonon-31m-en) and [gradium/phonon-voices](https://huggingface.co/gradium/phonon-voices), unchanged. Of the voices their makers say: "None is a recording of a real person" |
 | Everything Tock says that is the same in every house, in each of those voices | `src/assets/voice/` | Made for this project | Made with the above by `npm run voice` ([`scripts/voice/README.md`](../scripts/voice/README.md)) |
 
 The other Phonon models, for other languages and at other sizes, are for non-commercial use only and are not used.

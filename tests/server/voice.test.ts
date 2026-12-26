@@ -28,7 +28,7 @@ afterEach(async () => {
   for (const server of servers.splice(0)) await server.close();
 });
 
-const june = { sentence: 'Hello, June!', speaker: 'hadley' };
+const june = { sentence: 'Hello, June!', speaker: 'harper' };
 const ask = (browser: Browser, body: unknown) => browser.post('/voice', body);
 
 describe('a sentence, said by the server', () => {
@@ -39,7 +39,7 @@ describe('a sentence, said by the server', () => {
     expect(reply.status).toBe(200);
     expect(reply.headers.get('content-type')).toBe('audio/wav');
     expect(reply.headers.get('cache-control')).toContain('no-store');
-    expect(voice.make).toHaveBeenCalledWith('Hello, June!', 'hadley');
+    expect(voice.make).toHaveBeenCalledWith('Hello, June!', 'harper');
   });
 
   it('is only for somebody signed in, or a screen that was paired', async () => {
@@ -70,7 +70,7 @@ describe('a sentence, said by the server', () => {
       { ...june, sentence: 'a'.repeat(1_000) },
       { ...june, speaker: 'somebody else' },
       { ...june, speaker: '../../../etc/passwd' },
-      { speaker: 'hadley' },
+      { speaker: 'harper' },
     ])
       expect((await ask(visitor, body)).status, JSON.stringify(body).slice(0, 60)).toBe(400);
     expect(voice.make).not.toHaveBeenCalled();
@@ -161,18 +161,31 @@ describe('the voice itself', () => {
   }
 
   it('is given the words it would read wrongly in another spelling, and everything else as written', () => {
-    expect(spelt('Hello, Isla!')).toBe('Hello, Eyla!');
-    expect(spelt("ELI's turn, then Bea's.")).toBe("Eelye's turn, then Bee's.");
-    expect(spelt('Pears, bagels and 2 kiwis.')).toBe('Pairs, baygles and 2 kee-wees.');
-    expect(spelt('Elias counts beans on the island.')).toBe('Elias counts beans on the island.');
-    expect(spelt('Rain boots, size 9.')).toBe('Rain boots, size nine.');
-    expect(spelt('Candles, 42')).toBe('Candles, forty-two');
-    expect(spelt('Home at 7:30.')).toBe('Home at 7:30.');
-    expect(spelt('Meet at gate 204.')).toBe('Meet at gate 204.');
+    const forHadley = (sentence: string) => spelt(sentence, 'hadley');
+    expect(forHadley('Hello, Isla!')).toBe('Hello, Eyla!');
+    expect(forHadley("ELI's turn, then Bea's.")).toBe("Eelye's turn, then Bee's.");
+    expect(forHadley('Pears, bagels and 2 kiwis.')).toBe('Pairs, baygles and 2 kee-wees.');
+    expect(forHadley('Elias counts beans on the island.')).toBe('Elias counts beans on the island.');
+    expect(forHadley('Rain boots, size 9.')).toBe('Rain boots, size nine.');
+    expect(forHadley('Candles, 42')).toBe('Candles, forty-two');
+    expect(forHadley('Home at 7:30.')).toBe('Home at 7:30.');
+    expect(forHadley('Meet at gate 204.')).toBe('Meet at gate 204.');
+  });
+
+  it('is given a word in the spelling that suits the speaker', () => {
+    expect(spelt("Aria's turn, then Beau's.", 'hadley')).toBe("Ahria's turn, then Beau's.");
+    expect(spelt("Aria's turn, then Beau's.", 'harper')).toBe("Arya's turn, then Bo's.");
+    expect(spelt('Hello, Isla!', 'harper')).toBe('Hello, Isla!');
+    expect(spelt('Well done, Camila!', 'harper')).toBe('Well done, Kameela!');
+    expect(spelt('Well done, Camila!', 'hadley')).toBe('Well done, Camila!');
+    // Just as it stands in the list: with a capital, she says this one as another word.
+    expect(spelt('Kiwi.', 'harper')).toBe('kiwi.');
+    expect(spelt('Kiwi.', 'hadley')).toBe('Kee-wee.');
+    expect(spelt('Eli wants 2 bagels.', 'harper')).toBe(spelt('Eli wants 2 bagels.', 'hadley'));
   });
 
   it('says a name that no recording has, in every speaker’s voice, about as loud as each other', async () => {
-    for (const speaker of ['hadley', 'godmother'] as const) {
+    for (const speaker of ['harper', 'godmother'] as const) {
       const { seconds, level } = read(await phonon.make('Hello, Rosalind!', speaker));
       expect(seconds, speaker).toBeGreaterThan(0.6);
       expect(seconds, speaker).toBeLessThan(3);
@@ -183,9 +196,9 @@ describe('the voice itself', () => {
 
   it('says the same sentence the same way twice, asked for at the same moment as another', async () => {
     const [first, , again] = await Promise.all([
-      phonon.make('Blocks for Grandma.', 'hadley'),
-      phonon.make('Hello, Rosalind!', 'hadley'),
-      phonon.make('Blocks for Grandma.', 'hadley'),
+      phonon.make('Blocks for Grandma.', 'harper'),
+      phonon.make('Hello, Rosalind!', 'harper'),
+      phonon.make('Blocks for Grandma.', 'harper'),
     ]);
     expect(Buffer.from(again).equals(Buffer.from(first))).toBe(true);
   });

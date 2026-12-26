@@ -126,7 +126,7 @@ async function take({ model, speakers }: Loaded, sentence: string, speaker: Spea
 export function sayOnce(sentence: string, speaker: SpeakerId, seed: number): Promise<Float32Array | null> {
   return inTurn(async () => {
     const short = isShort(sentence);
-    const words = spelt(sentence);
+    const words = spelt(sentence, speaker);
     const whole = await take(await loaded(), short ? `${LEAD_IN} ${words}` : words, speaker, seed);
     const part = short ? afterPause(whole) : whole;
     const said = part && finish(part);

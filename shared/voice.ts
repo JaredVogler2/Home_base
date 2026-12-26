@@ -16,6 +16,7 @@ export interface SpeakerInfo {
 
 /** Who can be Tock. All of them were designed, not recorded: there is no real person behind any of them. */
 export const SPEAKERS = {
+  harper: { name: 'Harper', about: 'clear and friendly' },
   hadley: { name: 'Hadley', about: 'warm and even' },
   juniper: { name: 'Juniper', about: 'bright and cheerful' },
   tilly: { name: 'Tilly', about: 'British, bright' },
@@ -25,7 +26,7 @@ export const SPEAKERS = {
 
 export type SpeakerId = keyof typeof SPEAKERS;
 export const SPEAKER_IDS = Object.keys(SPEAKERS) as SpeakerId[];
-export const DEFAULT_SPEAKER: SpeakerId = 'hadley';
+export const DEFAULT_SPEAKER: SpeakerId = 'harper';
 
 export function isSpeakerId(value: unknown): value is SpeakerId {
   return typeof value === 'string' && Object.hasOwn(SPEAKERS, value);

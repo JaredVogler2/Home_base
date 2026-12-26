@@ -11,11 +11,11 @@ describe('the sentences a screen keeps', () => {
   it('are there again after a restart', async () => {
     const before = openSayings();
     await before.wipe();
-    await keep(before, 'hadley|Hello, June!', 7);
+    await keep(before, 'harper|Hello, June!', 7);
     const after = openSayings();
-    expect(await after.keys()).toEqual(['hadley|Hello, June!']);
-    expect([...new Uint8Array((await after.get('hadley|Hello, June!'))!)]).toEqual([7, 7, 7]);
-    expect(await after.get('hadley|Hello, Milo!')).toBeNull();
+    expect(await after.keys()).toEqual(['harper|Hello, June!']);
+    expect([...new Uint8Array((await after.get('harper|Hello, June!'))!)]).toEqual([7, 7, 7]);
+    expect(await after.get('harper|Hello, Milo!')).toBeNull();
   });
 
   it('go when nobody has needed them for a month, and stay while they are needed', async () => {
@@ -34,8 +34,8 @@ describe('the sentences a screen keeps', () => {
 
   it('are all gone the moment the screen is unpaired, with any that were on their way', async () => {
     const sayings = openSayings();
-    await keep(sayings, 'hadley|Hello, June!');
-    const keepWhenItComes = sayings.keeping('hadley|Hello, Milo!');
+    await keep(sayings, 'harper|Hello, June!');
+    const keepWhenItComes = sayings.keeping('harper|Hello, Milo!');
     await sayings.wipe();
     await keepWhenItComes(sound(2));
     expect(await sayings.keys()).toEqual([]);
