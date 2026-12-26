@@ -114,3 +114,22 @@ choice; HOMEBASE's own slideshow takes photos a parent uploads.
 | --- | --- |
 | An installed web app that goes to another site keeps its window and shows a bar naming the other site, which can be closed to come back | `web.dev/learn/pwa/windows`, `developer.chrome.com/docs/capabilities/scope-extensions` |
 | Screen Wake Lock is supported, and is released when the app is left | `developer.chrome.com/docs/capabilities/web-apis/wake-lock` |
+
+## 8. Voices (read on 2026-12-25)
+
+How natural a voice sounds is a matter for ears. The figures here are from people who heard two voices say the same
+words, without being told which was which, and chose: the higher the number, the more often chosen.
+
+| Fact | Source |
+| --- | --- |
+| Open models, by those votes: Fish Audio Drama 3 1281; Breeze TTS 2 1234; Ming-3.0-tts 1175; **Phonon 31M English 1105 (± 12)**; Fish S2 Pro 1101; Kokoro 1060 (± 10). The best that are sold by the sentence: about 1340–1360 | `artificialanalysis.ai/text-to-speech/leaderboard` |
+| Fish Audio Drama 3, Breeze TTS 2 and Fish S2 Pro may not be used freely (non-commercial terms). Ming-3.0-tts may (MIT); it has about 1.48 billion parameters, against Phonon's 31 million, and its makers give no speed without a graphics card | each model's page on `huggingface.co` |
+| Phonon 31M English: Apache-2.0, weights, tokenizer and voices; mono, 24 kHz; made to run on an ordinary processor. Its makers' own blind test also put it ahead of Kokoro (2098 against 2043, on their own scale) | `huggingface.co/gradium/phonon-31m-en` |
+| The other Phonon models are CC BY-NC: not for this | `huggingface.co/gradium/phonon-40m-en` and the rest |
+| "Every catalog voice was made with Voice Design. None is a recording of a real person." The model's page asks that listeners be told a voice is made by a computer where that matters | `huggingface.co/gradium/phonon-voices` |
+| Android's WebView, which Fully Kiosk shows pages with, is reported not to offer the browser's own speech (`speechSynthesis`), although Chrome on the same device does | Xibo community, thread 38219; `docs.responsivevoice.org/guides/browser-support` |
+| A Vercel function may hold 250 MB of files, unpacked | `vercel.com/docs/functions/limitations` |
+
+**What follows.** Phonon, run by HOMEBASE itself ([`DECISIONS.md`](../DECISIONS.md) §11), with everything that can be
+made ahead of time shipped as recordings. A page in Fully Kiosk plays those like any other sound; whether the display
+does has to be heard on it.

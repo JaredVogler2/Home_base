@@ -17,6 +17,7 @@ import { useWall, type Scene } from '../context';
 import { basketOf, boardOf, childrenOf, clockOf, starsOf, waitingRedemptions } from '../derive';
 import { useFamilyCalendar } from '../familyCalendar';
 import type { SkyLook } from '../sky';
+import { tock } from '../voice/lines';
 import styles from './Home.module.css';
 import { overlaps, place, type Box, type RoomId } from './layout';
 
@@ -217,13 +218,10 @@ export function Home({ look }: { look: SkyLook }) {
               wall.sound('tap');
               if (who === child.id) {
                 wall.setWho(null);
-                wall.tell('Who is playing?', 'wave');
+                wall.tell(tock.whoIsPlaying, 'wave');
               } else {
                 wall.setWho(child.id);
-                wall.tell(
-                  child.independent ? `Hello, ${child.nickname}!` : `Hello, little ${child.nickname}!`,
-                  'wave',
-                );
+                wall.tell(tock.hello(child), 'wave');
               }
             }}
           />
@@ -239,8 +237,8 @@ export function Home({ look }: { look: SkyLook }) {
         onTap={() => {
           wall.sound('chirp');
           // With nobody chosen and nothing just said, a tap on Tock is "show me round".
-          if (!who && !wall.said.words) wall.tour();
-          else wall.tell(wall.said.words || `Hello! I am ${guideName}.`, 'wave');
+          if (!who && !wall.said.line) wall.tour();
+          else wall.tell(wall.said.line ?? tock.iAm(guideName), 'wave');
         }}
       />
       {wear && (
@@ -252,7 +250,7 @@ export function Home({ look }: { look: SkyLook }) {
           data-testid="wear"
           onClick={() => {
             wall.sound('tap');
-            wall.tell(actionInfo(wear).say, 'point');
+            wall.tell(tock.toWear(wear), 'point');
           }}
         >
           <ActionPicture id={wear} />
@@ -272,7 +270,7 @@ export function Home({ look }: { look: SkyLook }) {
       <RoundButton
         label="Say it again"
         style={{ position: 'absolute', ...place(layout, layout.sayAgain) }}
-        onTap={() => wall.tell(wall.said.words || `Hello! I am ${guideName}.`, 'wave')}
+        onTap={() => wall.tell(wall.said.line ?? tock.iAm(guideName), 'wave')}
         testId="say-again"
       >
         <SpeakerGlyph />

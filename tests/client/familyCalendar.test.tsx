@@ -2,6 +2,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { WallContext, type Wall } from '../../src/wall/context';
 import { useFamilyCalendar } from '../../src/wall/familyCalendar';
+import { tock } from '../../src/wall/voice/lines';
 
 /** The button that opens the display's own calendar: what it asks for, and what is said when nothing comes. */
 
@@ -55,9 +56,7 @@ describe('the button to the family’s own calendar', () => {
     wallWith('com.example.calendar/.Main');
     tap();
     await pass(5_000);
-    expect(tell.mock.calls).toEqual([
-      ['The calendar did not open. A grown-up can open it by hand.', 'sleep'],
-    ]);
+    expect(tell.mock.calls).toEqual([[tock.calendarShut, 'sleep']]);
     tap();
     expect(go).toHaveBeenCalledTimes(2);
   });

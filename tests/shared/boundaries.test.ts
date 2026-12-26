@@ -59,6 +59,22 @@ describe('boundaries', () => {
     expect(offenders).toEqual([]);
   });
 
+  it('gives the voice only to the servers that speak', () => {
+    // It is 70 MB of files. The function that signs people in should not have to carry them.
+    const carriers = [...filesUnder(join(root, 'server')), ...filesUnder(join(root, 'api'))]
+      .filter((path) => /^import (?!type).*voice\/maker/m.test(readFileSync(path, 'utf8')))
+      .map((path) => relative(root, path).replaceAll('\\', '/'))
+      .sort();
+    expect(carriers).toEqual(['api/voice.ts', 'server/node-listener.ts', 'server/standalone.ts']);
+  });
+
+  it('keeps every word Tock says in one place, where all of it can be recorded', () => {
+    const offenders = filesUnder(join(root, 'src', 'wall'))
+      .filter((path) => /\btell\(\s*['"`][^'"`]/.test(readFileSync(path, 'utf8')))
+      .map((path) => relative(root, path));
+    expect(offenders).toEqual([]);
+  });
+
   it('keeps what the browser runs free of anything from the server', () => {
     const offenders = filesUnder(join(root, 'src'))
       .filter((path) => /from '(?:\.\.\/)+server\//.test(readFileSync(path, 'utf8')))

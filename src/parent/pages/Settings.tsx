@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import type { HouseholdSettings } from '../../../shared/settings';
+import { SPEAKER_IDS, SPEAKERS } from '../../../shared/voice';
 import { allTimeZones } from '../../lib/zones';
+import { tock } from '../../wall/voice/lines';
+import { audition } from '../../wall/voice/voice';
 import { useParent } from '../context';
 import { PageHead } from '../ui/Page';
 import {
@@ -48,11 +51,59 @@ const minutes = (seconds: number) =>
       ? `${seconds / 60} min`
       : `${(seconds / 60).toFixed(1)} min`;
 
+/** Whose voice the guide has, and how fast he speaks. Each choice is heard on this phone as it is made. */
+function GuideVoice({ guardian }: { guardian: boolean }) {
+  const [settings, set] = useSettings();
+  const toast = useToast();
+  const { speaker, pace } = settings.voice;
+  const hear = (how: { speaker: typeof speaker; pace: typeof pace }) => {
+    // An iPhone switched to silent plays no page's sound but what was asked for by pressing play. This was.
+    const session = (navigator as Navigator & { audioSession?: { type: string } }).audioSession;
+    if (session) session.type = 'playback';
+    void audition(tock.ourHouse(settings.guideName), how).then((heard) => {
+      if (!heard) toast('That could not be played just now.');
+    });
+  };
+  const choose = (how: Partial<typeof settings.voice>) => {
+    if (guardian) set({ voice: how });
+    hear({ speaker, pace, ...how });
+  };
+  return (
+    <>
+      <Segmented
+        label="Whose voice he has"
+        value={speaker}
+        onChange={(next) => choose({ speaker: next })}
+        options={SPEAKER_IDS.map((id) => ({ value: id, label: SPEAKERS[id].name }))}
+        testId="set-speaker"
+      />
+      <Segmented
+        label="How fast he speaks"
+        value={pace}
+        onChange={(next) => choose({ pace: next })}
+        options={[
+          { value: 'slow', label: 'Slowly' },
+          { value: 'steady', label: 'Steadily' },
+          { value: 'quick', label: 'Quicker' },
+        ]}
+        testId="set-pace"
+      />
+      <Line between>
+        <span>
+          {SPEAKERS[speaker].name}: {SPEAKERS[speaker].about}. A computer’s voice, not a person’s.
+        </span>
+        <Button onClick={() => hear({ speaker, pace })} testId="hear-voice">
+          Hear it
+        </Button>
+      </Line>
+    </>
+  );
+}
+
 export function WallSettings() {
   const parent = useParent();
   const [settings, set, guardian] = useSettings();
   const [guide, setGuide] = useState(settings.guideName);
-  const [voice, setVoice] = useState(settings.voice.voiceName ?? '');
   return (
     <>
       <PageHead title="The wall" onBack={() => parent.go('more')} />
@@ -66,47 +117,12 @@ export function WallSettings() {
           <Stack gap="s">
             <Toggle
               label="The guide speaks"
-              hint="Instructions are said aloud by the wall’s own voice. Nothing a child says is ever listened to."
+              hint="Instructions are said aloud, names and all. HOMEBASE makes the voice itself: no words go to another company, and nothing a child says is ever listened to."
               checked={settings.voice.enabled}
               onChange={(enabled) => set({ voice: { enabled } })}
               testId="set-voice"
             />
-            {settings.voice.enabled && (
-              <Segmented
-                label="How fast he speaks"
-                value={settings.voice.rate < 0.86 ? 'slow' : settings.voice.rate > 1 ? 'quick' : 'steady'}
-                onChange={(next) =>
-                  set({ voice: { rate: next === 'slow' ? 0.78 : next === 'quick' ? 1.08 : 0.92 } })
-                }
-                options={[
-                  { value: 'slow', label: 'Slowly' },
-                  { value: 'steady', label: 'Steadily' },
-                  { value: 'quick', label: 'Quicker' },
-                ]}
-              />
-            )}
-            {settings.voice.enabled && (
-              <Field
-                label="The wall’s voice (optional)"
-                hint="Empty uses the display’s own default. To choose another, open /studio/device on the wall: it lists the voices that display has, with a button to hear each. Type the name exactly."
-              >
-                <Line>
-                  <div style={{ flex: 1 }}>
-                    <TextInput
-                      value={voice}
-                      onChange={(event) => setVoice(event.target.value)}
-                      maxLength={120}
-                    />
-                  </div>
-                  <Button
-                    disabled={!guardian || voice.trim() === (settings.voice.voiceName ?? '')}
-                    onClick={() => set({ voice: { voiceName: voice.trim() === '' ? null : voice.trim() } })}
-                  >
-                    Use
-                  </Button>
-                </Line>
-              </Field>
-            )}
+            {settings.voice.enabled && <GuideVoice guardian={guardian} />}
             <Toggle
               label="Little sounds"
               hint="A soft tap, a chime when something is done."

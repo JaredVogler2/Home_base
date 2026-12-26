@@ -11,7 +11,7 @@ Companion pages: [`API.md`](API.md) (every route and operation), [`THREAT-MODEL.
 ## 1. The pieces
 
 One deployable: a Vite-built single-page React app (`src/`, built to `dist/`) and one Hono API (`server/`) that
-runs as a single Vercel function (`api/index.ts`), inside Vite's dev server on a laptop (`vite.config.ts`, the
+runs as a single Vercel function (`api/index.ts`; the route that makes Tock's voice has one of its own, `api/voice.ts`), inside Vite's dev server on a laptop (`vite.config.ts`, the
 `homebase-api` plugin), or behind a plain Node server (`server/standalone.ts`, `npm start`). Rules shared by
 both sides live in `shared/`.
 
@@ -87,6 +87,7 @@ the operations runner (`server/ops/run.ts`) and the handler table (`server/ops/h
 | Sync engine | `shared/ops.ts`, `server/ops/run.ts`, `server/ops/handlers.ts`, `server/domain/snapshot.ts`, `server/domain/context.ts`, `server/http/routes/sync.ts`, `src/sync/*` | operations, revisions, snapshots, the client outbox and cache | let a screen choose its own access level |
 | AI helper | `server/ai/*`, `server/http/routes/ai.ts`, `shared/ai.ts`, `src/parent/pages/Helper.tsx` | `ai_usage`, `ai_proposals`; calls to the two model providers | apply anything itself (drafts only); produce any op outside `AI_ALLOWED_OPS` (`routine.create`, `task.create`, `shopping.edit`); run from a wall |
 | Badges | `server/domain/badges.ts`, `shared/badges.ts`, `src/art/badges.tsx` | `badges`: awarded by `awardBadges` after any op in `BADGE_OPS` (`server/ops/run.ts`), in the same transaction; sent in every snapshot | take a badge away (a correction can take stars back, never a badge) |
+| Tock's voice | `src/wall/voice/*`, `src/sync/sayings.ts`, `src/assets/voice/*`, `shared/voice.ts`, `server/voice/*`, `server/http/routes/voice.ts`, `api/voice.ts`, `scripts/voice/*` | every line he says, the recordings of them, the sentences made for one household | send a household's words to another machine, or listen to anybody; a line he says is not written anywhere but `src/wall/voice/lines.ts` |
 | Shared visual pieces | `src/art/**`, `src/styles/*`, `src/parent/ui/*`, `src/wall/chrome/*`, `shared/pictures.ts` | drawings, palette, tokens, parent UI kit | — |
 
 ### Import rules that are enforced
@@ -101,7 +102,8 @@ Enforced by a test rather than lint: `tests/shared/boundaries.test.ts` fails if 
 allow-list (`server/db/client.ts`, `server/app.ts`, `server/domain/seed.ts`, and the routes `auth`, `pair`,
 `shortcuts`, `demo`, `cron`, `sync`, `history`, `media`, `ai` — each with its reason in the test), if
 `server/domain/*` (other than `seed.ts`) imports HTTP code or uses `asSystem`/`inHousehold`, or if `src/` imports
-server code (`uses system-level database access only in the files that have a reason to`, `keeps the rules of the
+server code; and also if the voice's 70 MB are given to any server but the ones that speak, or if a line Tock says is
+written outside `src/wall/voice/lines.ts` (`uses system-level database access only in the files that have a reason to`, `keeps the rules of the
 household free of the web and of the database connection`, `keeps what the browser runs free of anything from the
 server`).
 

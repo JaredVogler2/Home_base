@@ -35,6 +35,8 @@ export interface Config {
   weather: WeatherMode;
   /** How many bytes of photos one household may keep, all copies counted. */
   mediaLimitBytes: number;
+  /** Whether this server makes the sentences that did not come with the app (server/voice). It needs about 400 MB. */
+  voice: boolean;
 }
 
 /** `auto`: the US National Weather Service inside the US, Open-Meteo elsewhere. `off`: never ask anyone. */
@@ -86,5 +88,6 @@ export function readConfig(env: Record<string, string | undefined> = process.env
       .filter((host) => /^[a-z0-9.-]+$/.test(host)),
     weather: weatherMode(env.HOMEBASE_WEATHER),
     mediaLimitBytes: megabytes(env.HOMEBASE_MEDIA_LIMIT_MB, 200),
+    voice: (env.HOMEBASE_VOICE ?? '').trim().toLowerCase() !== 'off',
   };
 }

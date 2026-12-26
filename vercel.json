@@ -9,6 +9,10 @@
     "api/index.ts": {
       "maxDuration": 30,
       "includeFiles": "node_modules/@electric-sql/pglite/dist/**"
+    },
+    "api/voice.ts": {
+      "maxDuration": 30,
+      "includeFiles": "{node_modules/phonon-tts/wasm/*.wasm,server/voice/model/**}"
     }
   },
   "rewrites": [

@@ -1,0 +1,2 @@
+# What scripts/voice/listen.py needs. None of it ships with HOMEBASE: it checks the recordings when they are made.
+faster-whisper==1.2.1

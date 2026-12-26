@@ -10,11 +10,21 @@ Nothing here needs a paid licence, an account, or a credit line on the wall.
 | Every drawing: the house and its rooms, the sky and weather, Tock, 119 pictures (40 things to do, 18 rewards, 37 things to buy, 12 kinds of day, 12 animals), 13 badges, the demo's sample "photographs" | `src/art/**` | Original vector art written as code (SVG in React). No photographs, no stock or icon-library artwork, no generated bitmaps, nothing traced |
 | The three early directions that were compared | `design/explorations/**`, `docs/review/directions/*.jpg` | Original; kept as a record of the choice |
 | The app icons | `public/icons/*.png`, `public/favicon.svg` | Drawn by `scripts/generate-icons.ts` from the project's own house |
-| Sounds | `src/wall/sound.ts` | Synthesised in the browser from a few notes. There are no audio files |
+| Sounds | `src/wall/sound.ts` | Synthesised in the browser from a few notes. There are no audio files of them |
 | The made-up family (Maple Street: June, Milo, Bea and their grown-ups) | `server/domain/seed.ts` | Invented. No real person, address or event. Their "town" is a made-up position |
 | Screenshots | `docs/review/screens/*.jpg` | Taken from the app running with the made-up family (`npm run screens`) |
 
-The voice Tock speaks with is the device's own (the Web Speech API): nothing is bundled, recorded or sent.
+## Tock's voice
+
+A computer's voice, not a person's. No recording of a real person is in HOMEBASE; if one is ever added, it needs that
+person's written consent on file before it is committed.
+
+| What | Where | Licence | Source |
+| --- | --- | --- | --- |
+| Phonon 31M, English (a text-to-speech model), and five of the voices published for it | `server/voice/model/` | Apache-2.0; the licence, where each file is from and its checksum are beside them | [gradium/phonon-31m-en](https://huggingface.co/gradium/phonon-31m-en) and [gradium/phonon-voices](https://huggingface.co/gradium/phonon-voices), unchanged. Of the voices their makers say: "None is a recording of a real person" |
+| Everything Tock says that is the same in every house, in each of those voices | `src/assets/voice/` | Made for this project | Made with the above by `npm run voice` ([`scripts/voice/README.md`](../scripts/voice/README.md)) |
+
+The other Phonon models, for other languages and at other sizes, are for non-commercial use only and are not used.
 
 ## Fonts
 
@@ -61,6 +71,7 @@ What ships to a browser or runs on the server:
 | valibot | MIT | Checking what comes in, on both sides |
 | idb | ISC | The device's offline store |
 | uqr | MIT | Drawing QR codes on the device |
+| phonon-tts | MIT or Apache-2.0 | Running Tock's voice on the server, in WebAssembly. The package carries the notices of what it is built from |
 | @vercel/functions | Apache-2.0 | Finishing background work after a response, on Vercel |
 | @fontsource-variable/fredoka, @fontsource/andika | OFL-1.1 | The fonts |
 

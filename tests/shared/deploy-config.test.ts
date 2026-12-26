@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { cacheControlFor, PAGE_HEADERS, TRANSPORT_HEADER } from '../../server/http/security';
 
@@ -38,7 +38,7 @@ describe('vercel.json', () => {
     expect(policy).not.toMatch(/connect-src[^;]*(https?:|\*)/);
   });
 
-  it('sends the whole API to the one function and every other address to the app', () => {
+  it('sends the whole API to the API and every other address to the app', () => {
     const [api, app] = vercel.rewrites;
     expect(api).toEqual({ source: '/api/(.*)', destination: '/api' });
     expect(app?.destination).toBe('/index.html');
@@ -83,6 +83,16 @@ describe('vercel.json', () => {
   it('ships the local database engine with the function, for the demo that has no database', () => {
     expect(vercel.functions['api/index.ts']?.includeFiles).toContain('@electric-sql/pglite');
     expect(vercel.outputDirectory).toBe('dist');
+  });
+
+  it('ships the voice with the one function that speaks, and with no other', () => {
+    // A file in api/ with an address's own name answers that address before any rewrite is looked at, so this is
+    // the function that /api/voice reaches.
+    expect(existsSync('api/voice.ts')).toBe(true);
+    const carried = vercel.functions['api/voice.ts']?.includeFiles ?? '';
+    expect(carried).toContain('server/voice/model/**');
+    expect(carried).toContain('node_modules/phonon-tts/wasm/');
+    expect(vercel.functions['api/index.ts']?.includeFiles).not.toContain('voice');
   });
 });
 

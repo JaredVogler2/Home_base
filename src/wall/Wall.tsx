@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import { badgeInfo } from '../../shared/badges';
 import type { SkyState, Snapshot, Weather } from '../../shared/model';
 import type { OpInput, OpType } from '../../shared/ops';
 import { instantOf, inWindow, isLocalTime, zonedParts } from '../../shared/time';
@@ -21,9 +20,10 @@ import { Pair } from './Pair';
 import { Scenes } from './scenes/Scenes';
 import { lookOfSky } from './sky';
 import { configureSound, play, unlockSound, type Sound } from './sound';
-import { configureVoice, hush, say } from './speech';
 import { Stage, useLayout } from './Stage';
 import { comingHome, handIn } from './trip';
+import { linesFor, tock, written, type Line } from './voice/lines';
+import { configureVoice, forgetVoice, hush, prepareVoice, say } from './voice/voice';
 import styles from './Wall.module.css';
 
 /**
@@ -84,7 +84,7 @@ function WallReady({
   const [chosen, setWhoState] = useState<string | null>(null);
   // A child who is no longer in the family (or was archived) is no longer "who is playing".
   const who = chosen && childById(view, chosen) ? chosen : null;
-  const [said, setSaid] = useState<{ words: string; pose: TockPose }>({ words: '', pose: 'idle' });
+  const [said, setSaid] = useState<WallApi['said']>({ line: null, words: '', pose: 'idle' });
   const [realNowMs, setNowMs] = useState(() => store.serverNow());
   const [idle, setIdle] = useState(false);
   const [glad, setGlad] = useState({ count: 0, showing: false });
@@ -164,9 +164,21 @@ function WallReady({
     configureSound(settings.sounds && !quiet, settings.calm);
   }, [settings.voice, settings.sounds, settings.calm, quiet]);
 
-  const tell = useCallback((words: string, pose: TockPose = 'point') => {
-    setSaid({ words, pose });
-    say(words);
+  // What this household's own words need is got ready before anybody asks for it. That is a convenience, so a thing
+  // the wall does not understand is left to the room it belongs to, which can say so (see roomFailed).
+  useEffect(() => {
+    try {
+      prepareVoice(linesFor(view));
+    } catch {
+      // Each sentence is still made when it is wanted.
+    }
+  }, [view]);
+  useEffect(() => forgetVoice, []);
+
+  const tell = useCallback((line: Line, pose: TockPose = 'point') => {
+    const words = written(line);
+    setSaid({ line: words === '' ? null : line, words, pose });
+    say(line);
   }, []);
 
   const home = useCallback(() => {
@@ -178,7 +190,7 @@ function WallReady({
   // wall did not understand must never take the clock, the missions and everything else down with it.
   const roomFailed = useCallback(() => {
     home();
-    tell('That room is having a rest. Let’s try again later.', 'sleep');
+    tell(tock.roomResting, 'sleep');
   }, [home, tell]);
 
   // Nobody here: go home and forget who was playing, so the next child starts from the front door. A timer that a
@@ -198,7 +210,7 @@ function WallReady({
         setIdle(true);
         setScene((current) => (current === 'memories' || current === 'home' ? current : 'home'));
         setWhoState(null);
-        setSaid({ words: '', pose: 'idle' });
+        setSaid({ line: null, words: '', pose: 'idle' });
       }
       const slideshow = settings.wall.slideshowAfterMinutes;
       if (slideshow > 0 && away > slideshow * 60_000 && !settings.memories.hidden) {
@@ -324,7 +336,7 @@ function Watcher({ view, onFirstVisit }: { view: Snapshot; onFirstVisit: () => v
   useEffect(() => {
     const { home, report } = comingHome();
     if (report !== null) void handIn(report);
-    if (home) wall.tell('Welcome home!', 'wave');
+    if (home) wall.tell(tock.welcomeHome, 'wave');
     else if (!tourSeen() && !wall.quiet) onFirstVisit();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -338,14 +350,11 @@ function Watcher({ view, onFirstVisit }: { view: Snapshot; onFirstVisit: () => v
     if (!first) return;
     wall.celebrate();
     wall.sound(first.kind === 'badge' ? 'star' : 'done');
-    if (first.kind === 'badge') wall.tell(badgeInfo(first.badge).say, 'cheer');
+    if (first.kind === 'badge') wall.tell(tock.badge(first.badge), 'cheer');
     else if (first.kind === 'stars')
-      wall.tell(
-        first.stars === 1 ? 'A grown-up said yes. A star for you!' : 'A grown-up said yes. Stars for you!',
-        'cheer',
-      );
-    else if (first.kind === 'reward-yes') wall.tell(`Yes! ${first.title}.`, 'cheer');
-    else wall.tell(`${first.title}. Enjoy!`, 'cheer');
+      wall.tell(first.stars === 1 ? tock.aStarForYou : tock.starsForYou, 'cheer');
+    else if (first.kind === 'reward-yes') wall.tell(tock.rewardAgreed(first.title), 'cheer');
+    else wall.tell(tock.rewardHere(first.title), 'cheer');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [view]);
 

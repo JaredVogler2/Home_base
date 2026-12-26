@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { P } from '../../art/palette';
 import { useWall } from '../context';
 import { childrenOf } from '../derive';
+import { tock, type Line } from '../voice/lines';
 import type { Box } from './layout';
 import { place } from './layout';
 import styles from './Tour.module.css';
@@ -46,12 +47,12 @@ export function Tour({ onDone }: { onDone: () => void }) {
     h: faces.size + 24,
   };
   // A room is ringed just inside its walls, so the ring never crosses the name on the beam above it.
-  const steps: { box: Box; words: string; inside?: boolean }[] = [
-    { box: layout.guide, words: `Hello! I am ${view.household.settings.guideName}. This is our house.` },
-    ...(count > 0 ? [{ box: facesBox, words: 'First, tap your picture.' }] : []),
-    { box: layout.rooms.quest, words: 'Then tap a room to go in. Here are your missions.', inside: true },
-    { box: layout.rooms.bank, words: 'Your stars live here.', inside: true },
-    { box: layout.sayAgain, words: 'Tap here, and I will say it again.' },
+  const steps: { box: Box; line: Line; inside?: boolean }[] = [
+    { box: layout.guide, line: tock.ourHouse(view.household.settings.guideName) },
+    ...(count > 0 ? [{ box: facesBox, line: tock.tapYourPicture }] : []),
+    { box: layout.rooms.quest, line: tock.tapARoom, inside: true },
+    { box: layout.rooms.bank, line: tock.whereStarsLive, inside: true },
+    { box: layout.sayAgain, line: tock.hearAgain },
   ];
   const step = steps[Math.min(index, steps.length - 1)];
   const last = index >= steps.length;
@@ -60,12 +61,12 @@ export function Tour({ onDone }: { onDone: () => void }) {
   useEffect(() => {
     if (last) {
       markSeen();
-      wall.tell('Off you go!', 'wave');
+      wall.tell(tock.offYouGo, 'wave');
       onDone();
       return;
     }
     const current = steps[index];
-    if (current) wall.tell(current.words, index === 0 ? 'wave' : 'point');
+    if (current) wall.tell(current.line, index === 0 ? 'wave' : 'point');
     const timer = window.setTimeout(() => setIndex((value) => value + 1), 4600);
     return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps

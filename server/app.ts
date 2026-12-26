@@ -23,6 +23,7 @@ import { pairRoutes, wallRoutes } from './http/routes/pair.js';
 import { shoppingRoutes } from './http/routes/shopping.js';
 import { shortcutRoutes } from './http/routes/shortcuts.js';
 import { syncRoutes } from './http/routes/sync.js';
+import { voiceRoutes } from './http/routes/voice.js';
 import { describeError } from './log.js';
 
 /**
@@ -126,6 +127,10 @@ export function createApp(deps: Deps): Hono<AppEnv> {
   });
 
   app.use('*', async (c, next) => {
+    // The demo's voice does not ask who anybody is. With no database each copy of the demo's server remembers only
+    // its own visitors, and the copy that makes the voice (api/voice.ts) is never the one they came in by.
+    if (deps.config.demo && c.req.path === '/api/voice') return next();
+
     let database;
     try {
       database = await deps.database();
@@ -176,6 +181,7 @@ export function createApp(deps: Deps): Hono<AppEnv> {
   app.route('/shortcuts', shortcutRoutes);
   app.route('/shopping', shoppingRoutes);
   app.route('/ai', aiRoutes);
+  app.route('/voice', voiceRoutes);
 
   return app;
 }

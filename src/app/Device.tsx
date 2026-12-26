@@ -1,10 +1,13 @@
 import { useEffect, useState } from 'react';
+import { DEFAULT_SPEAKER, spoken } from '../../shared/voice';
+import { unlockSound } from '../wall/sound';
+import { audition, findSaying, type Source } from '../wall/voice/voice';
 import styles from './Studio.module.css';
 
 /**
- * What this screen says about itself: its size, its sharpness, its browser, its voices. For the day HOMEBASE is
- * first opened on the real wall display — read it, write it down in docs/DEVICE-CHECKLIST.md. Nothing here is
- * sent anywhere; it is only shown.
+ * What this screen says about itself: its size, its sharpness, its browser, whether Tock can be heard on it. For
+ * the day HOMEBASE is first opened on the real wall display — read it, write it down in docs/DEVICE-CHECKLIST.md.
+ * Nothing here is sent anywhere; it is only shown.
  */
 
 interface Facts {
@@ -30,31 +33,29 @@ function gather(): Facts {
     'Asks for less motion': motion ? 'yes' : 'no',
     'Can keep the screen awake (wake lock)': 'wakeLock' in navigator ? 'yes' : 'no',
     'Can keep the app for offline use': 'serviceWorker' in navigator ? 'yes' : 'no',
-    'Can speak': 'speechSynthesis' in window ? 'yes' : 'no',
+    'Can play sound': 'AudioContext' in window ? 'yes' : 'no',
     'Is online, by its own account': navigator.onLine ? 'yes' : 'no',
     Browser: navigator.userAgent,
   };
 }
 
+const FOUND: Record<Source, string> = {
+  app: 'came with the app',
+  screen: 'kept on this screen',
+  server: 'made just now by the server',
+};
+
 export function Device() {
   const [facts, setFacts] = useState<Facts>(() => gather());
-  const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
   const [shell, setShell] = useState('looking…');
   const [frames, setFrames] = useState<string>('measuring…');
   const [covered, setCovered] = useState('not since this page was opened');
+  const [heard, setHeard] = useState('not tried yet');
 
   useEffect(() => {
     const again = () => setFacts(gather());
     window.addEventListener('resize', again);
     return () => window.removeEventListener('resize', again);
-  }, []);
-
-  useEffect(() => {
-    if (!('speechSynthesis' in window)) return;
-    const read = () => setVoices(window.speechSynthesis.getVoices());
-    read();
-    window.speechSynthesis.addEventListener('voiceschanged', read);
-    return () => window.speechSynthesis.removeEventListener('voiceschanged', read);
   }, []);
 
   useEffect(() => {
@@ -125,13 +126,22 @@ export function Device() {
     return () => cancelAnimationFrame(handle);
   }, []);
 
-  const speak = (voice: SpeechSynthesisVoice) => {
-    window.speechSynthesis.cancel();
-    const words = new SpeechSynthesisUtterance('Hello! I am Tock. Shoes go in the basket.');
-    words.voice = voice;
-    words.rate = 0.92;
-    words.pitch = 1.05;
-    window.speechSynthesis.speak(words);
+  /** Have Tock say something here, and say how it went: where the sentence came from and how long that took. */
+  const speak = async (words: string) => {
+    // Before anything is waited for, while this is still a tap.
+    unlockSound();
+    setHeard('…');
+    const asked = performance.now();
+    const found = await findSaying(spoken(words), DEFAULT_SPEAKER);
+    const seconds = ((performance.now() - asked) / 1000).toFixed(1);
+    if (!found) {
+      setHeard(`“${words}” could not be had (${seconds} s)`);
+      return;
+    }
+    const played = await audition(words, { speaker: DEFAULT_SPEAKER, pace: 'steady' });
+    setHeard(
+      `“${words}” ${FOUND[found.from]}, after ${seconds} s${played ? '' : ', but this browser would not play it'}`,
+    );
   };
 
   return (
@@ -145,6 +155,7 @@ export function Device() {
             'Kept for offline use': shell,
             'Drawing speed, at rest': frames,
             'Hidden just now (told by the browser)': covered,
+            'Tock’s voice': heard,
           }).map(([name, value]) => (
             <tr key={name}>
               <th scope="row">{name}</th>
@@ -153,28 +164,35 @@ export function Device() {
           ))}
         </tbody>
       </table>
-      <h2 style={{ marginTop: 24 }}>Voices this screen has</h2>
-      {voices.length === 0 ? (
-        <p>None reported (some browsers list them only after a tap, or have none).</p>
-      ) : (
-        <ul className={styles.voices}>
-          {voices.map((voice) => (
-            <li key={`${voice.name}-${voice.lang}`}>
-              <button type="button" className={styles.toggle} onClick={() => speak(voice)}>
-                Try
-              </button>
-              <span>
-                <strong>{voice.name}</strong> · {voice.lang}
-                {voice.localService ? ' · on this device' : ' · needs the internet'}
-                {voice.default ? ' · the default' : ''}
-              </span>
-            </li>
-          ))}
-        </ul>
-      )}
+      <h2 style={{ marginTop: 24 }}>Tock’s voice here</h2>
       <p>
-        To use one on the wall: on your phone, <em>Family → The wall → The wall’s voice</em>, and type its
-        name exactly.
+        Press each and listen. The first comes with the app. The second is new every time, so the server has
+        to make it, as it does for a child’s name; that needs this screen to be paired. The line above says
+        how each went.
+      </p>
+      <p>
+        <button
+          type="button"
+          className={styles.toggle}
+          onClick={() => void speak('Shoes go in the basket.')}
+          data-testid="voice-recorded"
+        >
+          Say something he knows
+        </button>{' '}
+        <button
+          type="button"
+          className={styles.toggle}
+          onClick={() => {
+            const now = new Date();
+            void speak(`Now it is ${now.getMinutes()} minutes and ${now.getSeconds()} seconds past.`);
+          }}
+          data-testid="voice-made"
+        >
+          Say something new
+        </button>
+      </p>
+      <p>
+        To choose his voice: on your phone, <em>Family → The wall → Whose voice he has</em>.
       </p>
     </section>
   );

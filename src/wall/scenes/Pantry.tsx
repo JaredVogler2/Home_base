@@ -9,6 +9,7 @@ import { CloseGlyph, HoldButton } from '../chrome/chrome';
 import { useWall } from '../context';
 import { childById } from '../derive';
 import type { Box } from '../home/layout';
+import { tock } from '../voice/lines';
 import { Badge, BigButton } from './bits';
 import { Frame, Sheet } from './Frame';
 import styles from './Pantry.module.css';
@@ -47,7 +48,7 @@ export function Pantry({ origin }: { origin: Box | null }) {
   const holdGate = view.household.settings.wall.holdGate;
 
   useEffect(() => {
-    wall.tell(needed.length === 0 ? 'The basket is empty.' : 'This is what we need.', 'point');
+    wall.tell(needed.length === 0 ? tock.basketEmpty : tock.whatWeNeed, 'point');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -60,7 +61,7 @@ export function Pantry({ origin }: { origin: Box | null }) {
 
   const tap = (item: ShoppingItem) => {
     if (!grown || item.status === 'requested') {
-      wall.tell(`${describeItem(item)}.`, 'point');
+      wall.tell(tock.item(item), 'point');
       return;
     }
     wall.sound(item.status === 'checked' ? 'back' : 'step');
@@ -123,10 +124,7 @@ export function Pantry({ origin }: { origin: Box | null }) {
               onTap={() => {
                 wall.sound('open');
                 setAsking('child');
-                wall.tell(
-                  child ? 'What would you like? Tap a picture.' : 'Who is asking? Tap your picture.',
-                  'point',
-                );
+                wall.tell(child ? tock.whatWouldYouLike : tock.whoIsAsking, 'point');
               }}
             >
               <path d="M26 46 h48 l-6 34 h-36 z" fill={P.ink} />
@@ -213,9 +211,7 @@ export function Pantry({ origin }: { origin: Box | null }) {
             <div className={styles.whoWrap}>
               <Who
                 onlyIndependent={false}
-                onPick={(picked) =>
-                  wall.tell(`${picked.nickname}, what would you like? Tap a picture.`, 'point')
-                }
+                onPick={(picked) => wall.tell(tock.whatWouldYouLikeChild(picked), 'point')}
               />
             </div>
           ) : (
@@ -232,10 +228,7 @@ export function Pantry({ origin }: { origin: Box | null }) {
                         } else if (child) {
                           wall.sound('sent');
                           wall.ask('shopping.request', { itemId: newId(), profileId: child.id, picture });
-                          wall.tell(
-                            `I have asked for ${shoppingInfo(picture).label.toLowerCase()}. A grown-up will have a look.`,
-                            'cheer',
-                          );
+                          wall.tell(tock.askedFor(picture), 'cheer');
                         }
                         setAsking(null);
                       }}

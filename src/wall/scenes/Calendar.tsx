@@ -7,6 +7,7 @@ import { CalendarGlyph } from '../chrome/chrome';
 import { useWall } from '../context';
 import { useFamilyCalendar } from '../familyCalendar';
 import type { Box } from '../home/layout';
+import { dayName, tock } from '../voice/lines';
 import { BigButton } from './bits';
 import { Frame } from './Frame';
 import styles from './Calendar.module.css';
@@ -21,8 +22,6 @@ import styles from './Calendar.module.css';
  * the way by hand is always shown, because only the display knows whether the button can work.
  */
 
-const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-
 export function Calendar({ origin }: { origin: Box | null }) {
   const wall = useWall();
   const { view } = wall;
@@ -32,12 +31,7 @@ export function Calendar({ origin }: { origin: Box | null }) {
   const todays = labelsOf(view.today);
 
   useEffect(() => {
-    wall.tell(
-      todays.length > 0
-        ? `Today: ${todays.map((label) => dayInfo(label).say).join(' ')}`
-        : 'This is our week.',
-      'point',
-    );
+    wall.tell(todays.length > 0 ? tock.day(dayName(0, 0), todays) : tock.ourWeek, 'point');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -47,7 +41,7 @@ export function Calendar({ origin }: { origin: Box | null }) {
         <ol className={styles.week} aria-label="This week">
           {week.map((date, index) => {
             const labels = labelsOf(date);
-            const name = index === 0 ? 'Today' : index === 1 ? 'Tomorrow' : DAYS[weekdayOf(date)];
+            const name = dayName(index, weekdayOf(date));
             return (
               <li key={date} className={styles.day} data-today={index === 0} data-testid={`day-${index}`}>
                 <button
@@ -55,12 +49,7 @@ export function Calendar({ origin }: { origin: Box | null }) {
                   className={styles.dayButton}
                   onClick={() => {
                     wall.sound('tap');
-                    wall.tell(
-                      labels.length > 0
-                        ? `${name}: ${labels.map((label) => dayInfo(label).say).join(' ')}`
-                        : `${name}. Nothing special.`,
-                      'point',
-                    );
+                    wall.tell(tock.day(name, labels), 'point');
                   }}
                   aria-label={`${name}: ${labels.length > 0 ? labels.map((label) => dayInfo(label).label).join(', ') : 'nothing special'}`}
                 >

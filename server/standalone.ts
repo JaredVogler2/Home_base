@@ -5,6 +5,7 @@ import { getRequestListener } from '@hono/node-server';
 import { cacheControlFor, PAGE_HEADERS, TRANSPORT_HEADER } from './http/security.js';
 import { runtimeApp, runtimeDeps } from './runtime.js';
 import { describeError } from './log.js';
+import { phonon } from './voice/maker.js';
 
 /**
  * HOMEBASE as one ordinary Node server: the built app from ./dist and the API, on one port.
@@ -30,13 +31,14 @@ const TYPES: Record<string, string> = {
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
   '.webp': 'image/webp',
+  '.mp3': 'audio/mpeg',
   '.woff': 'font/woff',
   '.woff2': 'font/woff2',
   '.bin': 'application/octet-stream',
   '.txt': 'text/plain; charset=utf-8',
 };
 
-const api = getRequestListener(runtimeApp().fetch);
+const api = getRequestListener(runtimeApp(phonon).fetch);
 
 /** The file for an address, or null when there is none (or the address tries to climb out of ./dist). */
 async function fileFor(pathname: string): Promise<string | null> {

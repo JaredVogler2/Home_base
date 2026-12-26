@@ -189,7 +189,7 @@ describe('the screen’s guess agrees with the server', () => {
     await guessAndAsk(
       family.parent,
       'household.settings',
-      { patch: { quietHours: { start: '20:15' }, voice: { rate: 0.8 } } },
+      { patch: { quietHours: { start: '20:15' }, voice: { pace: 'slow' } } },
       settings,
     );
     // Something that is not a setting is left out by both.

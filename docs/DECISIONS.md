@@ -153,14 +153,33 @@ hours stop all motion with one attribute.
 
 **What it costs.** No skeletal animation; movements are simple (a drop, a scrub, a wave).
 
-## 11. The guide speaks with the device's own voice; nobody is listened to
+## 11. Tock has a voice of his own, made here; nobody is listened to
 
-**Chosen.** Tock's instructions are spoken with the browser's built-in speech synthesis, on the device. No audio
-is recorded or sent anywhere, ever; there is no voice input. Every instruction is also a picture and, for
-readers, a line of words.
+**Chosen.** Tock speaks with Phonon, a small open text-to-speech model ([`ASSETS.md`](ASSETS.md)). Everything that any
+house can hear was made ahead of time in each of five voices, was heard right by a speech recogniser, and comes with
+the app. What belongs to one household — a child's name, a mission somebody typed — is made by HOMEBASE's own server
+the first time it is needed and then kept on the screen that asked. A line is said a sentence at a time, so only the
+sentence with somebody's own words in it has to be made. Nobody's words leave HOMEBASE, and nobody is recorded or
+listened to: there is no voice input. Every instruction is also a picture and, for readers, a line of words, so a
+sentence that cannot be had in good time is left out rather than waited for.
 
-**What it costs.** The voice is whatever the display has installed; this must be checked on the real device
-(`docs/DEVICE-CHECKLIST.md`). Recorded phrases by a parent would be nicer and are on the roadmap.
+**Why not something else.**
+
+- *The device's own voice*, which HOMEBASE used at first. The owner found it "horribly robotic". It is different on
+  every device, and the kind of browser that Fully Kiosk is made of is widely reported to have none at all.
+- *A voice bought by the sentence.* The best of them are better still. They cost money, and every child's name would
+  go to another company.
+- *A larger open model.* In the blind listening votes read for this ([`research/PROVIDER-FACTS.md`](research/PROVIDER-FACTS.md)
+  §8) those rated above Phonon either forbid some uses or are about fifty times its size, which an ordinary free server
+  cannot run. Of those it can run, Phonon was rated best.
+
+**What it costs.** 78 MB of files in the repository and, on the server while it speaks, about 400 MB of memory; a server
+too small for that can go without (`HOMEBASE_VOICE=off`), and then says everything but the household's own words. The first new
+sentence after a quiet spell waits for the voice to load. The model guesses from its letters how a word is said, and is
+wrong about a few common ones. About five hundred names and two hundred and sixty things a family might type were tried, and
+those it read wrongly are spelt for it (`server/voice/spelling.ts`); for any other, there is not yet a way to tell it better
+([`ROADMAP.md`](ROADMAP.md)). Whether it is clear through the display's own loudspeakers has to be heard there
+([`DEVICE-CHECKLIST.md`](DEVICE-CHECKLIST.md)).
 
 ## 12. The Training Academy is visited, not embedded
 
