@@ -102,7 +102,7 @@ const FOR_HARPER: Record<string, string> = {
   mia: 'Meea',
   myles: 'Miles',
   oaklynn: 'Oak-lynn',
-  olive: 'Olliv',
+  olive: 'Oliv',
   peyton: 'Payton',
   raelynn: 'Ray-lynn',
   ravi: 'Rah-vee',
