@@ -52,7 +52,7 @@ function speakerphone(state: AudioContextState = 'running') {
 }
 
 const CAME_WITH_THE_APP = ['Hello!', 'I am Tock.', 'Tap a picture.', 'Done!'].map(asHeard);
-const ON: VoiceSettings = { enabled: true, speaker: 'hadley', pace: 'steady' };
+const ON: VoiceSettings = { enabled: true, speaker: 'harper', pace: 'steady' };
 
 function tockWith(options: { state?: AudioContextState; ask?: () => Promise<ArrayBuffer> } = {}) {
   const { audio, played } = speakerphone(options.state);
@@ -110,7 +110,7 @@ describe('Tock’s voice', () => {
     expect(tock.words()).toEqual(['(made) Hello, June!']);
     // The same screen after a reload: nothing in hand but what it kept.
     const kept = await tock.kept.keys();
-    expect(kept).toEqual(['hadley|Hello, June!']);
+    expect(kept).toEqual(['harper|Hello, June!']);
     tock.ask.mockRejectedValue(new TypeError('no signal'));
     tock.voice.say('Hello, June!');
     await soon();
@@ -254,7 +254,7 @@ describe('Tock’s voice', () => {
     await vi.advanceTimersByTimeAsync(2_000);
     tock.voice.configure({ ...ON, speaker: 'teddy' }, false);
     await vi.advanceTimersByTimeAsync(2_000);
-    expect(tock.ask.mock.calls.map(([, speaker]) => speaker)).toEqual(['hadley', 'teddy']);
+    expect(tock.ask.mock.calls.map(([, speaker]) => speaker)).toEqual(['harper', 'teddy']);
   });
 
   it('speaks at the pace that was chosen', async () => {

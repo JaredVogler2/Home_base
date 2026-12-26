@@ -45,7 +45,7 @@ can reach the bottom row. The answers decide, among other things:
 - whether the button that opens the display's calendar does so, and the easiest way back (section E);
 - whether the Academy's picture of a house brings a child home on the display as it does in a browser (section G3);
 - whether the wall's self-chosen "light" motion is enough or the house should start still on this hardware;
-- which of his five voices Tock should have, heard through the display's own loudspeakers.
+- how Harper, the voice the owner chose for Tock, sounds through the display's own loudspeakers (there are five others).
 
 ### 2. Give the hosted site a database — *waiting for: the owner, who will set it up*
 

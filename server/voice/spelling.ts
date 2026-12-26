@@ -1,3 +1,5 @@
+import type { SpeakerId } from '../../shared/voice.js';
+
 /**
  * How a sentence is spelt for the voice.
  *
@@ -8,7 +10,8 @@
  * They were found in December 2026 by having it say "Hello, …!" to about five hundred names, the commonest ones and
  * some that are hard to read, and then two hundred and sixty things to buy, to do and to look forward to, with a
  * speech recogniser writing down what it heard. Each spelling was tried the same way, in more than one of the voices,
- * and was heard as the word, or as one that sounds the same.
+ * and was heard as the word, or as one that sounds the same. Harper, who came last and is whom most houses hear, was
+ * given both lists again.
  */
 const NAMES: Record<string, string> = {
   ada: 'Aeda',
@@ -70,7 +73,48 @@ const WORDS: Record<string, string> = {
   sourdough: 'sower-doh',
   spinach: 'spinnitch',
 };
+/**
+ * Harper reads some words otherwise than the rest do. What suits her goes before what suits them, and is given to her
+ * just as it stands here, wherever in a sentence it is: she said "Kiwi." as "Huey", and "kiwi." rightly.
+ */
+const FOR_HARPER: Record<string, string> = {
+  ace: 'Ayce',
+  adriel: 'Aydree-el',
+  aria: 'Arya',
+  ayla: 'Aila',
+  beau: 'Bo',
+  caden: 'Kayden',
+  camila: 'Kameela',
+  couscous: 'cooscoos',
+  elodie: 'Elody',
+  hermione: 'Her-myonee',
+  iris: 'Irus',
+  isla: 'Isla',
+  iyla: 'Isla',
+  jorge: 'Horhay',
+  kale: 'kaile',
+  kiwi: 'kiwi',
+  kiwis: "kiwi's",
+  kyrie: 'Kye-ree',
+  lettuce: 'lettuce',
+  liam: 'Leeum',
+  malia: 'Maleea',
+  mia: 'Meea',
+  myles: 'Miles',
+  oaklynn: 'Oak-lynn',
+  olive: 'Olliv',
+  peyton: 'Payton',
+  raelynn: 'Ray-lynn',
+  ravi: 'Rah-vee',
+  rowan: 'Rowan',
+  selah: 'Seela',
+  sourdough: 'sour doe',
+  wilder: 'Wile-der',
+};
 const SPELT = new Map(Object.entries({ ...NAMES, ...WORDS }));
+const OWN: Partial<Record<SpeakerId, Map<string, string>>> = {
+  harper: new Map(Object.entries(FOR_HARPER)),
+};
 
 const WORD = /[\p{L}\p{M}]+/gu;
 /** A small number that the sentence ends with. */
@@ -87,11 +131,13 @@ function inWords(number: number): string {
   return number % 10 === 0 ? tens : `${tens}-${ones[number % 10]}`;
 }
 
-/** A sentence as the voice is given it: as written, but for what it would read wrongly. */
-export function spelt(sentence: string): string {
+/** A sentence as the voice is given it: as written, but for what this speaker would read wrongly. */
+export function spelt(sentence: string, speaker: SpeakerId): string {
   return (
     sentence
       .replace(WORD, (word) => {
+        const own = OWN[speaker]?.get(word.toLowerCase());
+        if (own) return own;
         const other = SPELT.get(word.toLowerCase());
         if (!other) return word;
         const capital = /^\p{Lu}/u.test(word);

@@ -156,12 +156,16 @@ hours stop all motion with one attribute.
 ## 11. Tock has a voice of his own, made here; nobody is listened to
 
 **Chosen.** Tock speaks with Phonon, a small open text-to-speech model ([`ASSETS.md`](ASSETS.md)). Everything that any
-house can hear was made ahead of time in each of five voices, was heard right by a speech recogniser, and comes with
+house can hear was made ahead of time in each of six voices, was heard right by a speech recogniser, and comes with
 the app. What belongs to one household — a child's name, a mission somebody typed — is made by HOMEBASE's own server
 the first time it is needed and then kept on the screen that asked. A line is said a sentence at a time, so only the
 sentence with somebody's own words in it has to be made. Nobody's words leave HOMEBASE, and nobody is recorded or
 listened to: there is no voice input. Every instruction is also a picture and, for readers, a line of words, so a
 sentence that cannot be had in good time is left out rather than waited for.
+
+**Whose voice.** Harper's: the owner chose it on 26 December 2026, for Tock and for the Training Academy's guide, so that
+a child who takes the boat hears the same voice on both sides of the pond. A parent can give Tock one of the five others
+instead (*Family → The wall*).
 
 **Why not something else.**
 
@@ -173,13 +177,13 @@ sentence that cannot be had in good time is left out rather than waited for.
   §8) those rated above Phonon either forbid some uses or are about fifty times its size, which an ordinary free server
   cannot run. Of those it can run, Phonon was rated best.
 
-**What it costs.** 78 MB of files in the repository and, on the server while it speaks, about 400 MB of memory; a server
+**What it costs.** 81 MB of files in the repository and, on the server while it speaks, about 400 MB of memory; a server
 too small for that can go without (`HOMEBASE_VOICE=off`), and then says everything but the household's own words. The first new
 sentence after a quiet spell waits for the voice to load. The model guesses from its letters how a word is said, and is
-wrong about a few common ones. About five hundred names and two hundred and sixty things a family might type were tried, and
-those it read wrongly are spelt for it (`server/voice/spelling.ts`); for any other, there is not yet a way to tell it better
-([`ROADMAP.md`](ROADMAP.md)). Whether it is clear through the display's own loudspeakers has to be heard there
-([`DEVICE-CHECKLIST.md`](DEVICE-CHECKLIST.md)).
+wrong about a few common ones. About five hundred names and two hundred and sixty things a family might type were tried,
+and tried again when Harper's voice was chosen, and those it read wrongly are spelt for it (`server/voice/spelling.ts`);
+for any other, there is not yet a way to tell it better ([`ROADMAP.md`](ROADMAP.md)). Whether it is clear through the
+display's own loudspeakers has to be heard there ([`DEVICE-CHECKLIST.md`](DEVICE-CHECKLIST.md)).
 
 ## 12. The Training Academy is visited, not embedded
 
